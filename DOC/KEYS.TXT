@@ -228,7 +228,7 @@ MESSAGE EDITOR
 
 ,->,Home,End   - navigate through messages of the same type
 ,             - cycle through message types (inbound,
-                  outbound, VCR, host reports)
+                  host reports, outbound, VCR)
                   Host reports are written by VPA from
                   UTIL.DAT (e.g. ship repairs)
 S               - save message text to a file

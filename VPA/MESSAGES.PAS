@@ -11,7 +11,7 @@ type	Msg     = record
 		    text        : array [1..20] of string[40];
 		  end;
 	MsgBuf	= array [1..840] of byte;
-	MsgType	= (m_In,m_Out,m_VCR,m_Rpt);	{ m_Rpt: informes de UTIL.DAT }
+	MsgType	= (m_In,m_Rpt,m_Out,m_VCR);	{ m_Rpt: informes de UTIL.DAT }
 	MsgRaces= array [1..12] of boolean;
         str8	= string[8];
 
@@ -86,9 +86,9 @@ const	IOMX	= 0;
 	KeyY	= (MsgY+20)*16+10;
 	PVEX	= 0;
 	PVEY	= MsgY+22;
-	CRChar	: array [MsgType] of char = 'mevm';
-	MHStr	: array [MsgType] of str8 = ('INCOMING','OUTGOING','VCR','HOST');
-	MVStr	: array [MsgType] of string[7] = ('MESSAGE','MESSAGE','RECORD','REPORT');
+	CRChar	: array [MsgType] of char = 'mmev';
+	MHStr	: array [MsgType] of str8 = ('INCOMING','HOST','OUTGOING','VCR');
+	MVStr	: array [MsgType] of string[7] = ('MESSAGE','REPORT','MESSAGE','RECORD');
 	CRStr	: array [1..2] of str8 = ('write','forward');
 	SSMStr	: array [1..17] of char = 'Sub Space Message';
 	ClStr	: string[20] = 'client VPA';
@@ -528,7 +528,7 @@ procedure DrawMsgScreen;
   var	ii	: MsgType;
   begin
     Clear(0,0,479,479);
-    for ii:=m_In to m_Rpt do WriteMsgLine(ii);
+    for ii:=m_In to m_VCR do WriteMsgLine(ii);
     if nm1[m_In] or nm1[m_Out] or nm1[m_VCR] or nm1[m_Rpt]<>0 then DrawMsgRectangle;
   end;
 
@@ -1610,7 +1610,7 @@ procedure ViewMessages;
     CheckPVCR;
     if pvcrlast then dec(nm1[m_VCR]);
     DrawMsgScreen;
-    for ii:=m_In to m_Rpt do
+    for ii:=m_In to m_VCR do
       if nm1[ii]=0 then msgn[ii]:=0
       else if (msgn[ii]=0) or (msgn[ii]>nm[ii]) then msgn[ii]:=1;
     if RWMode and (turn=today) then Find1stOMsg else OpenMsgFile;
@@ -1620,9 +1620,9 @@ procedure ViewMessages;
     if nn<>0 then begin msgt:=m_In; msgn[m_In]:=nn end;
     if nm1[msgt]=0 then
       if nm1[m_In]>0 then msgt:=m_In else
-	if nm1[m_Out]>0 then msgt:=m_Out else
-	  if nm1[m_VCR]>0 then msgt:=m_VCR else
-	    if nm1[m_Rpt]>0 then msgt:=m_Rpt else msgt:=m_In;
+	if nm1[m_Rpt]>0 then msgt:=m_Rpt else
+	  if nm1[m_Out]>0 then msgt:=m_Out else
+	    if nm1[m_VCR]>0 then msgt:=m_VCR else msgt:=m_In;
     helpscr:=6;
     ii:=succ(msgt);
     chh:=0;
@@ -1657,9 +1657,9 @@ procedure ViewMessages;
 		    repeat msgt:=pred(msgt) until (nm1[msgt]>0) or (msgt=m_In);
 		    if nm1[msgt]=0 then msgt:=ii;
 		  end;
-	$5000	: if msgt<>m_Rpt then
+	$5000	: if msgt<>m_VCR then
 		  begin
-		    repeat msgt:=succ(msgt) until (nm1[msgt]>0) or (msgt=m_Rpt);
+		    repeat msgt:=succ(msgt) until (nm1[msgt]>0) or (msgt=m_VCR);
 		    if nm1[msgt]=0 then msgt:=ii;
 		  end;
 	$4700	: msgn[msgt]:=1;

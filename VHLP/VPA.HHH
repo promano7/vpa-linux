@@ -801,7 +801,7 @@ T       7       112     +9        hold down Shift to navigate through killed
 T       7       112     +9        messages
 T       15      0       +9      ,
 T       7       96      +       - cycle through message types (inbound,
-T       7       112     +9        outbound, VCR, host reports)
+T       7       112     +9        host reports, outbound, VCR)
 T       7       112     +9        Host reports are written by VPA from
 T       7       112     +9        UTIL.DAT (e.g. ship repairs)
 T       15      0       +9      S
