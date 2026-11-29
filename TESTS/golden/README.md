@@ -136,3 +136,4 @@ Registro de regeneraciones:
 | 2026-09-21 | E22 | Escena nueva: puntero sobre el panel derecho, el mapa no hace auto-scroll. Las otras veintiuna no se tocan (sus hashes son los de antes; recapturadas el mismo día con el arreglo, 42 de 42) |
 | 2026-11-29 | E05 | La segunda página de la ayuda general cambió con la ayuda de tormentas (cc09d97, 61e734c: línea de Alt-O y «Ion storms (I)» en See also) y no se había vuelto a dorar |
 | 2026-11-29 | E09 | La pantalla de mensajes gana la fila HOST REPORT (56d6239): las filas de la cabecera pasan de y=0/30/60 a 0/22/44/66. E22 faltaba en la copia de trabajo y se recapturó con el mismo hash |
+| 2026-11-29 | E09 | HOST REPORT pasa a ser la segunda fila de la cabecera, tras INCOMING (5c4fc99, a propuesta de Alexander) |
