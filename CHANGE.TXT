@@ -1149,6 +1149,11 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
   by Alexander
 ! Alt-I (drag compensation in class 4 and 5 ion storms, distance mode) used
   an uninitialised value for growing storms between 143 and 149 MeV
+! a Super Spy report on a planet we had lost made VPA show it as ours
+  again: the report has no owner, so the old one from our last turn
+  there was kept, now with today's date. VPA then let us transfer cargo
+  as if it were our planet (the host gave a yellow alert for the ship)
+  and threw away the PHost report with the real owner
 
 TODO:
 · Enlarge Data-Field of Common Mistakes, and give better names

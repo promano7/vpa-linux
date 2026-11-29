@@ -958,7 +958,17 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
                     if (Owner <> -1) then begin
                       p.owner:=owner;
                       eplan[id].owner:=owner;
-                    end;
+                    end
+                    { El informe no trae dueno (Super Spy) y no hay otro dato.
+                      Si lo guardado dice que el planeta es nuestro (o de una
+                      raza cuyos datos tenemos), es de un turno viejo: de
+                      seguir siendolo vendria hoy en PDATA y la condicion de
+                      arriba no habria dejado pasar. Se olvida ese dueno; si no,
+                      el planeta quedaria propio y de hoy (owner=player,
+                      when=today) y se descartarian los informes que si dicen
+                      el dueno real. }
+                    else if (p.owner=player) or IsData[p.owner] then
+                      p.owner:=-1;
                     if planet[id]=nil then
                       begin CheckMem(SizeOf(PRec)); New(planet[id]) end;
                     planet[id]^:=p;
