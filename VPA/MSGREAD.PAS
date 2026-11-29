@@ -1267,10 +1267,17 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
         util_drain: Util40WebDrain ABSOLUTE util_buf;
         util_exp  : Util49ShipScore ABSOLUTE util_buf;
         util_sdef : Util57SpecialDef ABSOLUTE util_buf;
+        util_rep  : Util56Repair ABSOLUTE util_buf;
+        rep       : RepairRec;
         mexptr    : MineExplosionRecordPtr;
     begin
+      { Los datos del turno nuevo empiezan siendo los del anterior: en un
+        turno nuevo se borran sus informes de reparacion aunque no haya
+        UTIL.DAT. Si lo hay, se borran siempre, porque se vuelven a leer. }
+      if (race=player) and lookmsg then ClearRepairs(TEnd);
       UTIL_DAT:='UTIL'+pls+'.DAT';
       if not OpenRW(f,UTIL_DAT,No) then Exit;
+      if race=player then ClearRepairs(TEnd);
       Writeln('Reading ',addir,UTIL_DAT,'...');
       abend:=No;
       msgdate:=today;
@@ -1543,6 +1550,16 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
                     AddSpecialDef(util_sdef);
                   end;
 {$ENDIF}
+          56    : if (race=player) and (uh.rsize>=SizeOf(util_rep)) then
+                  begin                                 { repair report }
+                    BlockRead(f,util_rep,SizeOf(util_rep));
+                    rep.sid:=util_rep.sid;
+                    rep.reason:=util_rep.reason;
+                    rep.unitid:=util_rep.repairer_id;
+                    rep.damage:=util_rep.damage;
+                    rep.crew:=util_rep.crew;
+                    AddRepair(TEnd,rep);
+                  end;
           40    : begin
                     BlockRead(f,util_drain,Sizeof(util_drain));
                     if (TEnd^.data^.ship[util_drain.sid]<>NIL) and

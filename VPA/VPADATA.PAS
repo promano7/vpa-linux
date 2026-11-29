@@ -263,6 +263,11 @@ type
         ShipExpData   = array[1..NUM_SHIPS] of shortint;
         PlanetExpData = array[1..NUM_PLANETS] of shortint;
         BuildQData    = array[0..NUM_PLANETS] of int;      {0: Last Base that built, 1..NUM: 1 = built}
+        { Informe de reparacion de PHost (UTIL.DAT, registro 56) }
+        RepairRec     = record
+                          sid, reason, unitid, damage, crew : int;
+                        end;
+        RepairArr     = array[1..NUM_SHIPS] of RepairRec;
         boolptr = ^boolean;
 
 type
@@ -289,6 +294,8 @@ type
                             shipexp        : ^ShipExpData;
                             planetexp      : ^PlanetExpData;
                             buildQ         : ^BuildQData;       {last Base that built}
+                            repnum         : int;               { # de informes de reparacion }
+                            repair         : ^RepairArr;        { solo repnum entradas reservadas }
                           end;
 
         Score4          =       array [1..4] of int;
@@ -472,6 +479,7 @@ const
         PEXP_TAG = $50584550;   { PEXP } 
         SEXP_TAG = $50584553;   { SEXP }
         BQ_TAG  = $51444c42;    { BLDQ } 
+        RP_TAG  = $52504552;    { REPR }
 
         TurnVer : int = 0;
 
@@ -1069,6 +1077,8 @@ function  ExperienceLevelName(exp:int):string;
 function  BuildQ(pid : int):int;
 procedure NewBuildQData(t : tptr);
 procedure PutBuildQ(pid, exp : int);
+procedure ClearRepairs(t : tptr);
+procedure AddRepair(t : tptr; const r : RepairRec);
 function ControlPosition(xt:xtype; id:int):long;
 function  UnderTow (id:int) : int;       { tower's id or 0 }
 function  InGravityWell(pid:int;x,y:int):boolean;
@@ -1481,6 +1491,42 @@ procedure PutBuildQ(pid, exp : int);
       TEnd^.data^.buildq^[pid] := exp;
     end;
   end;
+
+{ Borra los informes de reparacion del turno t. }
+procedure ClearRepairs(t : tptr);
+  begin
+    if (t=nil) or (t^.data=nil) then Exit;
+    with t^.data^ do
+    begin
+      if repair<>nil then FreeMem(repair, long(repnum)*SizeOf(RepairRec));
+      repair:=nil;
+      repnum:=0;
+    end;
+  end;
+
+{ Anade un informe de reparacion al turno t. Se reserva solo lo justo: lo
+  que habia se copia a un bloque una entrada mayor. Los datos vienen de
+  UTIL.DAT sin comprobar; se descartan Ids de nave fuera de rango. }
+procedure AddRepair(t : tptr; const r : RepairRec);
+  var   p       : ^RepairArr;
+  begin
+    if (t=nil) or (t^.data=nil) then Exit;
+    if (r.sid<1) or (r.sid>NUM_SHIPS) then Exit;
+    with t^.data^ do
+    begin
+      if repnum>=NUM_SHIPS then Exit;
+      CheckMem(long(repnum+1)*SizeOf(RepairRec));
+      GetMem(p, long(repnum+1)*SizeOf(RepairRec));
+      if repair<>nil then
+      begin
+        Move(repair^, p^, long(repnum)*SizeOf(RepairRec));
+        FreeMem(repair, long(repnum)*SizeOf(RepairRec));
+      end;
+      repair:=p;
+      inc(repnum);
+      repair^[repnum]:=r;
+    end;
+  end;
   
   
 function  ExperienceLevelName(exp:int):string;
@@ -1616,6 +1662,7 @@ procedure DisposeTurnData (t:tptr);
       if shipexp<>nil then Dispose(shipexp);
       if planetexp<>nil then Dispose(planetexp);
     end;
+    ClearRepairs(t);
     Dispose(t^.data);
     t^.data:=nil;
   end;
@@ -1648,6 +1695,7 @@ function LoadTurnData (t:tptr) : boolean;
         fp      : long;
         f       : file;
         isxyplan: boolean;
+        rep     : RepairRec;
   function NoMem (m:word) : boolean;
     begin
       NoMem:=No;
@@ -1819,6 +1867,18 @@ function LoadTurnData (t:tptr) : boolean;
           NewBuildQData(t);
           i := Min(b.size, NUM_PLANETS+1);
           BlockRead(f,BuildQ^,i);
+          Seek(f,fp+b.size);
+        end else
+        if b.tag=RP_TAG then
+        begin
+          ClearRepairs(t);
+          k:=b.number;
+          if long(k)*SizeOf(RepairRec)>b.size then k:=b.size div SizeOf(RepairRec);
+          for i:=1 to k do
+          begin
+            BlockRead(f,rep,SizeOf(RepairRec));
+            AddRepair(t,rep);
+          end;
           Seek(f,fp+b.size);
         end else
         if b.tag<>T_TAG then

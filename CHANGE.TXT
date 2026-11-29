@@ -1141,6 +1141,15 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
 + the starbase window shows the PHost build queue position next to
   BUILDING SHIP / CLONING (UTIL.DAT record 39), coloured by how many
   starbases there are in the game. Proposed by Alexander
++ new HOST REPORT row in the message screen (F3), below VCR, for reports
+  VPA writes from PHost's UTIL.DAT records that come without a message.
+  For now repair reports (record 56): one per repaired ship, with how it
+  was repaired (supplies, starbase Fix order, Self Repair, Super Refit or
+  Repair Ship mission), the damage repaired, crew given, supplies used
+  and the damage left. Enter or M shows the ship on the map. They are
+  kept in VPA*.DB, so past turns show them too. Example: a web mine hit
+  message said 50% damage but the ship showed 49%, because PHost later
+  repaired 1% with the 5 supplies the ship carried
 ! VPA crashed (error 217) on startup or when showing a planet with future
   positions on (F) and alien ships over it: their incomplete data was used
   to predict their move. Reported by Alexander

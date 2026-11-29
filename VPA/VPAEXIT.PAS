@@ -21,14 +21,14 @@ uses	AuxF,StrF,Mouse,Keyboard,vpagraph,Screen,VPAData,Messages,MsgRead,Config,RS
 
 const	CreatedNewBase	: boolean = No;
 
-const   KnownTagN	= 21;
+const   KnownTagN	= 22;
 	KnownTag	: array [-3..KnownTagN] of long =
 			( T_TAG,V_TAG,IM_TAG,MO_TAG, { -3..0 are not rewritten }
 			  P_TAG,B_TAG,S_TAG,M_TAG,
 			  I_TAG,U_TAG,W_TAG,E_TAG,N_TAG,XY_TAG,
 			  A_TAG,OM_TAG,PP_TAG,VE_TAG,
 			  PH_TAG,PW_TAG,SC_TAG,RE_TAG,
-        SEXP_TAG,PEXP_TAG,BQ_TAG );
+        SEXP_TAG,PEXP_TAG,BQ_TAG,RP_TAG );
 
 procedure SaveData;
   var	tb		: TBlock;
@@ -287,6 +287,15 @@ procedure SaveData;
         b.number := NUM_PLANETS+1;
         BlockWrite(f,b,Sizeof(b));
         BlockWrite(f,BuildQ^,Sizeof(BuildQ^));
+        IF IOResult<>0 then RunError(252);
+      end;
+
+      if repnum>0 then begin            { informes de reparacion }
+        b.tag := RP_TAG;
+        b.size := long(repnum)*SizeOf(RepairRec);
+        b.number := repnum;
+        BlockWrite(f,b,Sizeof(b));
+        BlockWrite(f,repair^,b.size);
         IF IOResult<>0 then RunError(252);
       end;
 
