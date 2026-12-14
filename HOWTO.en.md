@@ -142,7 +142,7 @@ Example (playing race 3, game in `~/PLANETS/mygame`):
 Run it with no arguments to see the banner and confirm it starts:
 ```
 $ ./VPA
--= VGA Planets Assistant 3.67.6  (c) 1993-98 Alex V. Ivlev, 2002-14 VPA Team  (c) 2026 VPA-Linux Pablo Romano =-
+-= VGA Planets Assistant 3.67.7  (c) 1993-98 Alex V. Ivlev, 2002-14 VPA Team  (c) 2026 VPA-Linux Pablo Romano =-
 Use: VPA race [dir] ...
 ```
 

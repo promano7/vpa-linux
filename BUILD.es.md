@@ -152,7 +152,7 @@ Sin argumentos, el programa imprime el banner y la ayuda de uso y sale — es la
 forma rápida de comprobar que el binario arranca:
 ```
 $ ./build/VPA
--= VGA Planets Assistant 3.67.6  (c) 1993-98 Alex V. Ivlev, 2002-14 VPA Team  (c) 2026 VPA-Linux Pablo Romano =-
+-= VGA Planets Assistant 3.67.7  (c) 1993-98 Alex V. Ivlev, 2002-14 VPA Team  (c) 2026 VPA-Linux Pablo Romano =-
 Use: VPA race [dir] ...
 ```
 
@@ -256,7 +256,7 @@ versión de `VPA/VPADATA.PAS`:
 sudo pacman -S debootstrap debian-archive-keyring
 sudo pacman -S qemu-user-static qemu-user-static-binfmt      # solo para arm64
 
-sudo tools/vpa-chroot-bookworm-amd64.sh                       # main -> ./vpa-linux-3.67.6-x86_64.tar.gz
+sudo tools/vpa-chroot-bookworm-amd64.sh                       # main -> ./vpa-linux-3.67.7-x86_64.tar.gz
 sudo tools/vpa-chroot-bookworm-arm64.sh build feature/wayland # otra rama, etiqueta o commit
 tools/vpa-chroot-bookworm-amd64.sh help                       # el resto de órdenes y variables
 ```

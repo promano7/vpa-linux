@@ -1120,7 +1120,7 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
 - VPA_FULLSCREEN and VPA_VIDEO are gone: VPA_SCALE=fullscreen is the only
   way to go fullscreen, on both backends
 
-2026-11-15  		VPA-Linux 3.67.7 (Pablo Romano) - in development
+2026-12-14  		VPA-Linux 3.67.7 (Pablo Romano) - ion storm forecast and host reports
 + ion storm forecast one or two turns ahead (Alt-O). + and - switch
   between one and two turns, Enter goes back to the map keeping the
   forecast drawn (it follows scroll, zoom and turn changes) and Esc or

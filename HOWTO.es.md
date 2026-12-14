@@ -144,7 +144,7 @@ Ejemplo (jugando la raza 3, partida en `~/PLANETS/mipartida`):
 Ejecútalo sin argumentos para ver el banner y confirmar que arranca:
 ```
 $ ./VPA
--= VGA Planets Assistant 3.67.6  (c) 1993-98 Alex V. Ivlev, 2002-14 VPA Team  (c) 2026 VPA-Linux Pablo Romano =-
+-= VGA Planets Assistant 3.67.7  (c) 1993-98 Alex V. Ivlev, 2002-14 VPA Team  (c) 2026 VPA-Linux Pablo Romano =-
 Use: VPA race [dir] ...
 ```
 
