@@ -1279,3 +1279,129 @@ T       14      184     +       L
 KEY     32      0
 KEY     $3B00   10
 KEY     108     2
+
+; *** Friendly codes, page 17
+
+PAGE    17
+
+F       0       0       0       479     479
+T       11      0       0       SHIP FRIENDLY CODES (1/2)
+L       11      0       +9      198      +
+
+T       7       0       +9      Special codes never match. No mark: PHost and HOST.
+T       7       0       +9      (PHost) or (HOST): the code exists only in that host.
+T       9       0       +9      Money and cargo:
+T       15      0       +9      bdm
+T       7       96      +       - beam all money down to the planet in orbit
+T       15      0       +9      btm
+T       7       96      +       - beam money to foreign ships at the same spot
+T       15      0       +9      btt
+T       7       96      +       - give torpedoes to foreign ships at the spot
+T       15      0       +9      btf
+T       7       96      +       - give fighters to foreign ships at the spot
+T       7       112     +9      only to ships that can carry them; with btm,
+T       7       112     +9      btt and btf the cargo is split evenly
+T       15      0       +9      gsX
+T       7       96      +       - give the ship to race X (1..9, a, b)
+T       7       112     +9      X needs a ship there (HOST: with colonists);
+T       7       112     +9      PHost: a planet of X there also serves
+T       9       0       +18      Mines (Lay Mines or Lay Web Mines, registered):
+T       15      0       +9      md1..md9
+T       7       96      +       - lay 10..90 torpedoes as mines
+T       15      0       +9      md0
+T       7       96      +       - lay 100 torpedoes as mines
+T       15      0       +9      mdh, mdq
+T       7       96      +       - lay half / a quarter of the torpedoes
+T       15      0       +9      miX
+T       7       96      +       - lay the mines in the name of race X
+T       15      0       +9      msc
+T       7       96      +       - scoop an own minefield into torpedoes
+T       7       112     +9      Mine Sweep mission, inside the field
+T       9       0       +18      Building:
+T       15      0       +9      mkt
+T       7       96      +       - build torpedoes with cargo minerals and money
+T       7       112     +9      registered; the ship needs torpedo tubes
+T       15      0       +9      lfm
+T       7       96      +       - load minerals and supplies, build fighters
+T       7       112     +9      fighter races; PHost: AllowBuildFighters
+T       15      0       +9      cln
+T       7       96      +       - clone the ship at your starbase, 2x money
+T       7       112     +9      registered; base tech must reach the ship's;
+T       7       112     +9      HOST: not Privateers or Crystals
+
+T       7       0       463     See also:
+L       7       0       +9      68      +
+T       7       88      +-9     General help screen (press Spacebar or F1),
+T       14      304     +       Spacebar
+T       14      400     +       F1
+T       7       88      +9     More ship friendly codes (F12)
+T       14      296     +       F12
+
+KEY     32      0
+KEY     $3B00      10
+KEY     $8600      18
+
+; *** Friendly codes, page 18
+
+PAGE    18
+
+F       0       0       0       479     479
+T       11      0       0       SHIP FRIENDLY CODES (2/2)
+L       11      0       +9      198      +
+
+T       9       0       +9      Special devices:
+T       15      0       +9      ald,alt,alm
+T       7       96      +       - alchemy makes only Dur / Tri / Mol
+T       7       112     +9      registered; PHost: also refineries
+T       15      0       +9      nad,nat,nam
+T       7       96      +       - alchemy makes the other two minerals
+T       7       112     +9      registered (PHost)
+T       15      0       +9      NAL
+T       7       96      +       - alchemy off: a plain freighter
+T       15      0       +9      HYP
+T       7       96      +       - hyperjump about 350 ly, burns 50 kt fuel
+T       7       112     +9      waypoint more than 20 ly away
+T       15      0       +9      001..999
+T       7       96      +       - chunnel to the Firecloud with that Id
+T       7       112     +9      both at warp 0, 50 kt fuel; Ids 1-99 as 001
+T       15      0       +9      pop
+T       7       96      +       - Glory Device: explode after movement
+T       7       112     +9      needs fuel
+T       15      0       +9      trg
+T       7       96      +       - Glory Device: explode near a cloaked enemy
+T       7       112     +9      needs fuel
+T       9       0       +18      Wormholes:
+T       15      0       +9      WRT
+T       7       96      +       - travel through a wormhole (PHost)
+T       7       112     +9      needs fuel, or heavy damage
+T       15      0       +9      WRS
+T       7       96      +       - scan for wormholes, result next turn (PHost)
+T       9       0       +18      Combat and other:
+T       15      0       +9      NTP
+T       7       96      +       - in combat fire beams only, no torps/fighters
+T       15      0       +9      nbr
+T       7       96      +       - do not board the ship being towed
+T       7       112     +9      Privateers and Crystals
+T       15      0       +9      ffX
+T       7       96      +       - offer an alliance to race X (HOST)
+T       15      0       +9      FFX
+T       7       96      +       - offer a strong alliance to race X (HOST)
+T       15      0       +9      eeX
+T       7       96      +       - cancel the alliance with race X (HOST)
+T       9       0       +18      Battle order:
+T       7       0       +9      A code that starts with digits sets the combat order:
+T       7       0       +9      the lowest value fights first (HOST: xxx = 1000, 18x
+T       7       0       +9      = 18). PHost has its own rules for it.
+
+T       7       0       463     See also:
+L       7       0       +9      68      +
+T       7       88      +-9     General help screen (press Spacebar or F1),
+T       14      304     +       Spacebar
+T       14      400     +       F1
+T       7       88      +9     Planet friendly codes (F12)
+T       14      272     +       F12
+
+KEY     32      0
+KEY     $3B00      10
+KEY     $8600      19
+
