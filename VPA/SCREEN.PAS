@@ -221,6 +221,7 @@ procedure ClearInfo;
 procedure PressAnyKey;
 function  YesNo : boolean;
 procedure Help;
+procedure FCodeHelp;
 procedure WriteFCode (x,y:int; c:byte; fc:fcstr);
 procedure WriteCoord;
 procedure WriteHChange (nat:boolean);
@@ -1123,6 +1124,34 @@ procedure Help;
     if (hs=LockM) then hs:=0;
     if (hs=LockI) then hs:=16;      { ayuda de tormentas de iones (VPA.HHH) }
     ShowHelp(helpfile,hs);
+    ch:=2;
+    if not md0 then
+    begin
+      MoveMouseTo(mx,my);
+      MouseDisabled:=False;
+      MouseOn;
+    end;
+  end;
+
+{ F12 en el mapa: ayuda de friendly codes (paginas 17-19 de VHLP/VPA.HHH).
+  Con un planeta o una base seleccionados entra por la de planetas; con una
+  nave, nada u otra cosa, por la primera de naves. Dentro de la ayuda F12
+  pasa a la siguiente pagina, como F1 en la ayuda general. }
+procedure FCodeHelp;
+  const FCodeShipPage   = 17;
+        FCodePlanetPage = 19;
+  var   mx,my   : int;
+        md0     : boolean;
+  begin
+    md0:=MouseDisabled;
+    if not md0 then
+    begin
+      MouseOff;
+      MouseDisabled:=True;
+      mx:=MouseX; my:=MouseY;
+    end;
+    if (ltype=LockP) or (ltype=LockB) then ShowHelp(helpfile,FCodePlanetPage)
+                                      else ShowHelp(helpfile,FCodeShipPage);
     ch:=2;
     if not md0 then
     begin

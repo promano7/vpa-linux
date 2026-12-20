@@ -196,6 +196,7 @@ escena, para que al fallar una comparación se sepa por dónde empezar a mirar.
 | E20 | Créditos | `F1` `space` `c` | Página 1 del sistema de ayuda: texto centrado en varios colores y los adornos de línea |
 | E21 | Simulador de combate con nave y planeta | `F5` `Right` `space` `Left` `Return` `Return` | `PutImage` de las imágenes de casco que el simulador construye a mano a partir de `RESOURCE.PLN` (`LoadPicture` en `VPA/VCS.PAS`, los mismos buffers que usa el visor de `VPA/TCOMBAT.PAS`), una nave a la izquierda y un planeta con base a la derecha. Añadida en T11.4 |
 | E22 | Puntero sobre el panel derecho | *(ninguna; mover puntero a (560,240))* | No prueba una primitiva sino el bucle principal: con el puntero real sobre el panel el mapa **no** debe hacer auto-scroll (`Mouse.PointerInsideRange`). Si lo hace, VPA no lee el teclado, `Ctrl-F12` no llega y la escena falla por falta de volcado. La diana queda recortada en x=479. Añadida el 2026-09-21 |
+| E23 | Friendly codes de naves, desde los de planetas | `F12` `F12` | Ayuda de friendly codes con F12 desde el mapa. La partida arranca con el planeta 178 (Carillon) seleccionado, así que el primer F12 entra por la página 19 (`FCodeHelp`, `VPA.PAS`) y el segundo pasa a la 17. Ese segundo paso prueba `ShowHelp` con una tecla de `$8000` en adelante, que no coincidía nunca hasta `d1784fd`. Añadida el 2026-12-20 |
 
 ### 3.1 Notas por escena
 
@@ -253,6 +254,13 @@ escena, para que al fallar una comparación se sepa por dónde empezar a mirar.
   durante el auto-scroll VPA no lee el teclado (ver T0.5 en `WAYLAND.md`), de
   modo que la escena no puede volcar. Que vuelque ya es la prueba; que además
   sea idéntica a la dorada garantiza que el mapa no se ha movido ni un paso.
+- **E23.** `F12` con el planeta del arranque seleccionado abre la página 19
+  de la ayuda (friendly codes de planetas) y el segundo `F12` pasa a la 17
+  (naves). Sin `FCodeHelp` la captura es el mapa sin ayuda; sin `d1784fd` se
+  queda en la 19. La entrada con una nave o sin nada seleccionado (página 17
+  directamente) y el resto del ciclo los comprueba `make hhh-check` sobre las
+  fuentes; la navegación real se verificó a mano con capturas al añadir la
+  escena, en inglés y en ruso.
 - **E21.** Completa a E11, que se queda en el formulario vacío. `Right` pasa
   al lado derecho y `space` acepta ahí el planeta actual (Carillon, con base:
   `AcceptPln`); `Left` vuelve al izquierdo, donde `Return` sobre un lado sin
@@ -366,6 +374,7 @@ produce lo que dice la tabla, se marca aquí:
 | E20 | ✔ | La secuencia original (`F1 c`) se quedaba en la ayuda de planeta: captura idéntica a E04. Ahora vía ayuda general |
 | E21 | ✔ | Añadida el 2026-09-20 (T11.4): ALDERAAN DESTROYER contra Carillon; tres pasadas idénticas (dos en X11, una en Wayland) antes de dorarla |
 | E22 | ✔ | Añadida el 2026-09-21: sin el arreglo `b871678` no vuelca (comprobado con el binario de `e93c65a` y con la 3.67.5); con él, tres pasadas idénticas (dos en X11, una en Wayland) antes de dorarla |
+| E23 | ✔ | Añadida el 2026-12-20 con la ayuda de friendly codes (F12). Con el binario de `924c807` la captura es el mapa sin ayuda, y sin `d1784fd` se queda en la página 19 |
 
 Validación hecha el 2026-09-13 mirando una a una las 20 capturas de la máquina
 de desarrollo (secuencias originales) y, para las seis corregidas, las del

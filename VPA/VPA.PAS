@@ -84,6 +84,7 @@ Begin
 {b}	ord('b'),
 {c}	ord('c'): BaseBuild;
 {f1}	$3B00	: Help;
+{f12}	$8600	: FCodeHelp;   { ayuda de friendly codes (SCREEN.PAS) }
 {_f1	$5400	: DetailedInfo;}
 {f2}	$3C00	: SaveChanges;
 {f3}    $3D00	: ViewMessages;

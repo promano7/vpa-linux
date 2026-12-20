@@ -4061,6 +4061,7 @@ begin
 {_f10}  $5D00   : MineSim;
 {F11}   $8500   : GoTurn;
 {_f11}  $8700   : MyMax;
+{f12}   $8600   : Exit;                  { ayuda de friendly codes: la abre VPA.PAS }
 
       end;
       {Write(ord(ch),' ',ch,' ',hi(ch),' ',lo(ch),' / ');         { for adding new functions - print keycode of unknown key } 
