@@ -88,7 +88,7 @@ FPCCORE   = $(FPC) -Mtp -Ci- -Cr- -Co- -Ct- -vwn
 
 .PHONY: all build clean run help hlp data ptc debug heaptrc abi-plugins loader-test detect-test \
         plugin-units x11-plugin wayland-units wayland-plugin wayland-test wayland-input-test plugins threads-test nodisplay-test window-test input-test scene-test deps-test \
-        graphapi-test initgraph-test coreinput-test direct-units visual-test sdl3
+        graphapi-test initgraph-test coreinput-test direct-units visual-test sdl3 hhh-check
 
 # 'data' runs 'build' and 'hlp', and both drive fpc over the same build/
 # directory: never run them concurrently, even with 'make -jN'.
@@ -275,6 +275,14 @@ wayland-input-test: wayland-plugin
 ##               RESOURCE.PLN (VPA_RESOURCE) and the tools of TESTS/capture.sh.
 visual-test: build hlp wayland-plugin
 	TESTS/visual/run.sh
+
+## hhh-check : static checks of the help sources VHLP/VPA.HHH and
+##             VHLP/VPA_RUS.HHH, without compiling or drawing: no text or line
+##             past column 479 of the help window, every KEY leads to an
+##             existing page, and the F12 friendly code pages (17, 18, 19)
+##             navigate as designed. Needs only python3.
+hhh-check:
+	python3 TESTS/hhh/test_hhh.py -v
 
 ## plugins : build the backend plugins of a default build (today: x11; the
 ##           Wayland plugin is still opt-in, 'make wayland-plugin', until Phase 12)
