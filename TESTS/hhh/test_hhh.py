@@ -59,12 +59,12 @@ class HelpSources(unittest.TestCase):
         want = {
             'VPA.HHH': {
                 19: ['Super Star Destroyer', 'cancels the ship', '(mfX does)'],
-                18: ['warp > 0', 'x23 = 23'],
+                18: ['warp > 0', 'x23 = 23', '-99..-1', 'ATT/NUK'],
                 17: ['your race cannot build'],
             },
             'VPA_RUS.HHH': {
                 19: ['Super Star Destroyer', 'отменяет', '(кроме mfX)'],
-                18: ['варп > 0', 'x23 = 23', 'Refinery'],
+                18: ['варп > 0', 'x23 = 23', 'Refinery', '-99..-1', 'ATT/NUK'],
                 17: ['раса не строит'],
             },
         }

@@ -1398,7 +1398,9 @@ T       7       96      +       - cancel the alliance with race X (HOST)
 T       9       0       +18      Battle order:
 T       7       0       +9      HOST: the digits of the code set the combat order,
 T       7       0       +9      lowest first (xxx = 1000, 18x = 18, x23 = 23).
-T       7       0       +9      PHost has its own rules for it.
+T       7       0       +9      PHost: only all-digit codes count, 000..999, or
+T       7       0       +9      -99..-1 with a leading minus; other codes 1000 or
+T       7       0       +9      more; planets with ATT/NUK fight at 0.
 
 T       7       0       463     See also:
 L       7       0       +9      68      +
