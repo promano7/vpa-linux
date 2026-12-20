@@ -1405,3 +1405,60 @@ KEY     32      0
 KEY     $3B00      10
 KEY     $8600      19
 
+
+; *** Friendly codes, page 19
+
+PAGE    19
+
+F       0       0       0       479     479
+T       11      0       0       PLANET FRIENDLY CODES
+L       11      0       +9      166      +
+
+T       7       0       +9      A starbase uses the code of its planet.
+T       9       0       +9      Defense:
+T       15      0       +9      ATT
+T       7       96      +       - attack enemy ships in orbit that have fuel
+T       7       112     +9      Klingons and Rebels are immune; the host can
+T       7       112     +9      turn it off
+T       15      0       +9      NUK
+T       7       96      +       - attack all enemy ships in orbit, also
+T       7       112     +9      those without fuel
+T       9       0       +18      Starbase:
+T       15      0       +9      PB1..PB9
+T       7       96      +       - priority build, PB1 first
+T       7       112     +9      HOST 3.22.011+; PHost: AllowPriorityBuild
+T       15      0       +9      dmp
+T       7       96      +       - recycle the parts stored in the starbase
+T       7       112     +9      registered
+T       9       0       +18      Minefields:
+T       15      0       +9      mfX
+T       7       96      +       - universal code for all your minefields
+T       7       112     +9      with several mfX planets the highest Id wins
+T       9       0       +18      Other:
+T       15      0       +9      bum
+T       7       96      +       - beam the planet money up to foreign ships
+T       7       112     +9      in orbit, split evenly
+T       15      0       +9      con
+T       7       96      +       - send the game configuration next turn
+T       7       112     +9      PHost: in util.dat; HOST: as messages
+T       15      0       +9      noc
+T       7       96      +       - do not send configuration messages (HOST)
+T       9       0       +18      General rules:
+T       7       0       +9      Codes are case-sensitive: NUK is not nuk.
+T       7       0       +9      Ships and planets with the same code do not fight,
+T       7       0       +9      and a ship passes the minefields that have its code.
+T       7       0       +9      Special codes never match, not even each other.
+T       7       0       +9      Only printable characters (HOST changes others to AAA).
+
+T       7       0       463     See also:
+L       7       0       +9      68      +
+T       7       88      +-9     General help screen (press Spacebar or F1),
+T       14      304     +       Spacebar
+T       14      400     +       F1
+T       7       88      +9     Ship friendly codes (F12)
+T       14      256     +       F12
+
+KEY     32      0
+KEY     $3B00      10
+KEY     $8600      17
+
