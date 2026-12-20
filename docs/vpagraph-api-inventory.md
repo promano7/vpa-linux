@@ -26,9 +26,14 @@ respecto a §2.2:
    El guion calcula el cierre transitivo de `uses` desde `VPA/VPA.PAS` y marca
    con `*` los ficheros fuera de él. **La ABI v1 se define sobre lo enlazado**;
    lo demás se inventaría para que no sorprenda si algún día se activa.
-2. **Copias de `VHLP/`.** `vpa.cfg` pone `-FuUNIT` antes de `-FuVHLP`, así que
-   el compilador toma siempre `UNIT/VHLP.PAS`; `VHLP/VHLP.PAS` es una copia
-   antigua (`keys` como `int` en vez de `word`) que no se compila y no se cuenta.
+2. **Ayuda VHLP.** La unidad que se compila es `VHLP/VHLP.PAS`, no la de
+   `UNIT/`: aunque `vpa.cfg` pone `-FuUNIT` antes de `-FuVHLP`, FPC busca primero
+   en las rutas `-Fu` añadidas después (`fpc -vt` da el orden `VPA/`, `GRAPH/`,
+   `CC/`, `VHLP/`, `UNIT/`). Esta nota decía lo contrario, y por eso el arreglo
+   de `keys` (`int` → `word`) se hizo en su día en la copia de `UNIT/`, que no
+   se compilaba; las teclas de `$8000` en adelante no funcionaron en la ayuda
+   hasta `d1784fd`. Las copias `UNIT/VHLP.PAS`, `UNIT/VHLPMAKE.PAS` y
+   `UNIT/VHLPSHOW.PAS` se borraron después (2026-12-20).
 3. **Sombras de nombre.** Un identificador igual al de `ptcgraph` no siempre es
    la llamada: `EXTFEAT.PAS` (2408–2564) y `VPA4.PAS` (2247) tienen una variable
    local `line`, `SCREEN.PAS:1335` una constante local `line`, y `VPA4.PAS:385`
