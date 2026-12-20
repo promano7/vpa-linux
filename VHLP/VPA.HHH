@@ -1296,7 +1296,7 @@ L       11      0       +9      198      +
 
 T       7       0       +9      Special codes never match. No mark: PHost and HOST.
 T       7       0       +9      (PHost) or (HOST): the code exists only in that host.
-T       9       0       +9      Money and cargo:
+T       9       0       +18      Money and cargo:
 T       15      0       +9      bdm
 T       7       96      +       - beam all money down to the planet in orbit
 T       15      0       +9      btm
@@ -1411,7 +1411,6 @@ KEY     32      0
 KEY     $3B00      10
 KEY     $8600      19
 
-
 ; *** Friendly codes, page 19
 
 PAGE    19
@@ -1421,7 +1420,7 @@ T       11      0       0       PLANET FRIENDLY CODES
 L       11      0       +9      166      +
 
 T       7       0       +9      A starbase uses the code of its planet.
-T       9       0       +9      Defense:
+T       9       0       +18      Defense:
 T       15      0       +9      ATT
 T       7       96      +       - attack enemy ships in orbit that have fuel
 T       7       112     +9      Klingons and Rebels are immune; the host can
