@@ -76,6 +76,8 @@ Ctrl-F11        - switch to fleet overview screen
 Ctrl-E          - display temporary territory overview on map (experimental)
 Shift-F11       - show "common mistakes" for ships (like low speed, insuff.
                   fuel, ...) or planets (taxes, ...)
+F12             - friendly codes of ships and planets (help pages; F12 again
+                  for the next page)
 Ctrl-Z          - Reset Waypoint of all ships that have a waypoint in the
                   local warpwell and speed>1
 Ctrl-O          - Show and edit VPA Configuration (vpa.ini)

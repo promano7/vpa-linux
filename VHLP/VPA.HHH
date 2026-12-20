@@ -158,6 +158,7 @@ KEY     $3B00   10
 KEY     $6700   11
 KEY     109     13KEY		$8700 	14
 KEY 	35		15
+KEY     $8600   17
 
 ; *** Credits screen
 
@@ -1016,7 +1017,10 @@ T       7       88      +       - resource statisticsT       15      0       +
 T       15      0       +9      Ctrl-F11
 T       7       88      +       - fleet report
 T       15      0       +9      Shift-F11
-T       7       88      +       - show common mistakesT       15      0       +18      Alt-A
+T       7       88      +       - show common mistakes
+T       15      0       +9      F12
+T       7       88      +       - friendly codes of ships and planets
+T       15      0       +18      Alt-A
 T       7       88      +       - next marker filter
 T       15      0       +9      Alt-CT       7       88      +       - Calculator (ESC - to leave)T       15      0       +9      Alt-O
 T       7       88      +       - ion storm forecast, 1 or 2 turns ahead (I)
@@ -1041,8 +1045,9 @@ T       7       88      +9      Planet economy simulator (F6), Map legend (L)
 T       14      296     +                                 F6               L
 T       7       88      +9      Resource Statistics (Ctrl-F10), Mine Info (M)
 T       14      256     +                            Ctrl-F10              MT       7       88      +9      Common Mistakes (Shift-F11), Quality Assurance(#)T       14      224     +                        Shift-F11                     #
-T       7       88      +9      Ion storms (I)
+T       7       88      +9      Ion storms (I), Friendly codes (F12)
 T       14      184     +       I
+T       14      344     +       F12
 
 KEY     32      0
 KEY     99      1
@@ -1060,6 +1065,7 @@ KEY     $6700   11
 KEY     109     13
 KEY		$8700	14KEY 	35		15
 KEY     105     16
+KEY     $8600   17
 
 ; *** Resource statistics screen
 
