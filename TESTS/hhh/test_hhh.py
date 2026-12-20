@@ -54,5 +54,30 @@ class HelpSources(unittest.TestCase):
                     self.assertEqual(pages[pid].keys.get(F12), 17)
 
 
+    def test_fcodes_review_facts(self):
+        """Datos que la revision final encontro mal o incompletos."""
+        want = {
+            'VPA.HHH': {
+                19: ['Super Star Destroyer', 'cancels the ship', '(mfX does)'],
+                18: ['warp > 0', 'x23 = 23'],
+                17: ['your race cannot build'],
+            },
+            'VPA_RUS.HHH': {
+                19: ['Super Star Destroyer', 'отменяет', '(кроме mfX)'],
+                18: ['варп > 0', 'x23 = 23', 'Refinery'],
+                17: ['раса не строит'],
+            },
+        }
+        for f, pages in self.pages.items():
+            name = os.path.basename(f)
+            enc = 'cp866' if 'RUS' in name else 'ascii'
+            for pid, phrases in want[name].items():
+                text = '\n'.join(t for _, _, t, _ in pages[pid].texts)
+                text = text.encode('latin-1').decode(enc)
+                for ph in phrases:
+                    with self.subTest(file=name, page=pid, phrase=ph):
+                        self.assertIn(ph, text)
+
+
 if __name__ == '__main__':
     unittest.main()

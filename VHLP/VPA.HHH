@@ -1332,8 +1332,9 @@ T       7       96      +       - load minerals and supplies, build fighters
 T       7       112     +9      fighter races; PHost: AllowBuildFighters
 T       15      0       +9      cln
 T       7       96      +       - clone the ship at your starbase, 2x money
-T       7       112     +9      registered; base tech must reach the ship's;
-T       7       112     +9      HOST: not Privateers or Crystals
+T       7       112     +9      registered; only ships your race cannot build;
+T       7       112     +9      base tech >= the ship's; HOST: not Privateers
+T       7       112     +9      or Crystals
 
 T       7       0       463     See also:
 L       7       0       +9      68      +
@@ -1366,7 +1367,7 @@ T       15      0       +9      NAL
 T       7       96      +       - alchemy off: a plain freighter
 T       15      0       +9      HYP
 T       7       96      +       - hyperjump about 350 ly, burns 50 kt fuel
-T       7       112     +9      waypoint more than 20 ly away
+T       7       112     +9      warp > 0, waypoint more than 20 ly away
 T       15      0       +9      001..999
 T       7       96      +       - chunnel to the Firecloud with that Id
 T       7       112     +9      both at warp 0, 50 kt fuel; Ids 1-99 as 001
@@ -1395,9 +1396,9 @@ T       7       96      +       - offer a strong alliance to race X (HOST)
 T       15      0       +9      eeX
 T       7       96      +       - cancel the alliance with race X (HOST)
 T       9       0       +18      Battle order:
-T       7       0       +9      A code that starts with digits sets the combat order:
-T       7       0       +9      the lowest value fights first (HOST: xxx = 1000, 18x
-T       7       0       +9      = 18). PHost has its own rules for it.
+T       7       0       +9      HOST: the digits of the code set the combat order,
+T       7       0       +9      lowest first (xxx = 1000, 18x = 18, x23 = 23).
+T       7       0       +9      PHost has its own rules for it.
 
 T       7       0       463     See also:
 L       7       0       +9      68      +
@@ -1423,22 +1424,23 @@ T       7       0       +9      A starbase uses the code of its planet.
 T       9       0       +18      Defense:
 T       15      0       +9      ATT
 T       7       96      +       - attack enemy ships in orbit that have fuel
-T       7       112     +9      Klingons and Rebels are immune; the host can
-T       7       112     +9      turn it off
 T       15      0       +9      NUK
-T       7       96      +       - attack all enemy ships in orbit, also
-T       7       112     +9      those without fuel
+T       7       96      +       - like ATT, also ships without fuel
+T       7       112     +9      ATT and NUK: Klingons, Rebels (config) and the
+T       7       112     +9      Super Star Destroyer are immune; the host can
+T       7       112     +9      turn planet attacks off
 T       9       0       +18      Starbase:
 T       15      0       +9      PB1..PB9
 T       7       96      +       - priority build, PB1 first
 T       7       112     +9      HOST 3.22.011+; PHost: AllowPriorityBuild
 T       15      0       +9      dmp
 T       7       96      +       - recycle the parts stored in the starbase
-T       7       112     +9      registered
+T       7       112     +9      registered; HOST: also cancels the ship being
+T       7       112     +9      built
 T       9       0       +18      Minefields:
 T       15      0       +9      mfX
 T       7       96      +       - universal code for all your minefields
-T       7       112     +9      with several mfX planets the highest Id wins
+T       7       112     +9      it does match; with several, highest Id wins
 T       9       0       +18      Other:
 T       15      0       +9      bum
 T       7       96      +       - beam the planet money up to foreign ships
@@ -1452,7 +1454,7 @@ T       9       0       +18      General rules:
 T       7       0       +9      Codes are case-sensitive: NUK is not nuk.
 T       7       0       +9      Ships and planets with the same code do not fight,
 T       7       0       +9      and a ship passes the minefields that have its code.
-T       7       0       +9      Special codes never match, not even each other.
+T       7       0       +9      Special codes never match each other (mfX does).
 T       7       0       +9      Only printable characters (HOST changes others to AAA).
 
 T       7       0       463     See also:
