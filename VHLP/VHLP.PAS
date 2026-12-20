@@ -48,7 +48,11 @@ procedure ShowHelp (var f:file; pageid:int);
 	s	: string;
 	ls	: byte absolute s;
 	r,x2,y2	: int;
-	keys	: array [1..100,1..2] of int;	{ up to 100 hotkeys }
+	keys	: array [1..100,1..2] of word;	{ up to 100 hotkeys }
+		{ port: word y no int, como la tecla leida (ch). Con int, una tecla
+		  de $8000 en adelante (F12 = $8600, Shift-F11 = $8700) se guardaba
+		  negativa y la comparacion ch=keys[k,1], hecha en longint, no
+		  coincidia nunca. }
 	nkeys,k	: byte;
 	ch	: word;
   begin
