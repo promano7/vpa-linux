@@ -17,7 +17,7 @@ doró y permiten comprobar que unas doradas regeneradas son las mismas.
 | Máquina | Contenedor de desarrollo (Ubuntu 24.04 x86_64), bajo el `Xvfb` propio del guion, sin gestor de ventanas. Comprobadas idénticas píxel a píxel a las de la máquina de desarrollo (`pc-arch`, Arch Linux x86_64, Cinnamon) en las escenas capturadas allí; ver abajo |
 | `RESOURCE.PLN` | El real del juego (el mismo de `~/PLANETS/RESOURCE.PLN` de la máquina de desarrollo); ver abajo por qué importa |
 | Guion | `TESTS/capture.sh`, con las condiciones de `docs/reference-scenes.md`, sección 1 |
-| Fecha | 2026-09-13 (E01–E20); 2026-09-20 (E21, añadida en T11.4 sin tocar las otras veinte: sus hashes son los del 13); 2026-09-21 (E22, igual) |
+| Fecha | 2026-09-13 (E01–E20); 2026-09-20 (E21, añadida en T11.4 sin tocar las otras veinte: sus hashes son los del 13); 2026-09-21 (E22, igual); 2026-12-20 (E23, igual) |
 
 ## Cómo se hicieron
 
@@ -137,3 +137,5 @@ Registro de regeneraciones:
 | 2026-11-29 | E05 | La segunda página de la ayuda general cambió con la ayuda de tormentas (cc09d97, 61e734c: línea de Alt-O y «Ion storms (I)» en See also) y no se había vuelto a dorar |
 | 2026-11-29 | E09 | La pantalla de mensajes gana la fila HOST REPORT (56d6239): las filas de la cabecera pasan de y=0/30/60 a 0/22/44/66. E22 faltaba en la copia de trabajo y se recapturó con el mismo hash |
 | 2026-11-29 | E09 | HOST REPORT pasa a ser la segunda fila de la cabecera, tras INCOMING (5c4fc99, a propuesta de Alexander) |
+| 2026-12-20 | E05 | La segunda página de la ayuda general gana la línea de F12 y «Friendly codes (F12)» en See also |
+| 2026-12-20 | E23 | Escena nueva: F12 F12, ayuda de friendly codes (entra por la página 19 y pasa a la 17). Las otras veintiuna escenas que no cambian salen idénticas a sus doradas con el binario nuevo (43 de 44 ficheros; el que falla es el `.ppm` de E05, que es el que se vuelve a dorar); E05 y E23, dos pasadas idénticas antes de dorarlas |
