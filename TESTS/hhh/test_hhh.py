@@ -58,14 +58,18 @@ class HelpSources(unittest.TestCase):
         """Datos que la revision final encontro mal o incompletos."""
         want = {
             'VPA.HHH': {
-                19: ['Super Star Destroyer', 'cancels the ship', '(mfX does)'],
-                18: ['warp > 0', 'x23 = 23', '-99..-1', 'ATT/NUK'],
+                19: ['Super Star Destroyer', 'cancels the ship', '(mfX does)', 'Super Spy',
+                     'nearest', 'Force a Surrender'],
+                18: ['warp > 0', 'x23 = 23', '-99..-1', 'ATT/NUK', 'locking alliance',
+                     'any of your ships', 'turns WRS'],
                 17: ['your race cannot build'],
             },
             'VPA_RUS.HHH': {
-                19: ['Super Star Destroyer', 'отменяет', '(кроме mfX)'],
-                18: ['варп > 0', 'x23 = 23', 'Refinery', '-99..-1', 'ATT/NUK'],
-                17: ['раса не строит'],
+                19: ['Super Star Destroyer', 'отменяет', '(кроме mfX)', 'Super Spy',
+                     'ближайшей', 'Force a Surrender', 'Служебные коды'],
+                18: ['варп > 0', 'x23 = 23', 'Refinery', '-99..-1', 'ATT/NUK',
+                     'любого вашего', 'меняется на WRS'],
+                17: ['раса не строит', 'Служебные коды'],
             },
         }
         for f, pages in self.pages.items():

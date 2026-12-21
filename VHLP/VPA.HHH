@@ -1380,7 +1380,7 @@ T       7       112     +9      needs fuel
 T       9       0       +18      Wormholes:
 T       15      0       +9      WRT
 T       7       96      +       - travel through a wormhole (PHost)
-T       7       112     +9      needs fuel, or heavy damage
+T       7       112     +9      needs fuel, or heavy damage; then turns WRS
 T       15      0       +9      WRS
 T       7       96      +       - scan for wormholes, result next turn (PHost)
 T       9       0       +18      Combat and other:
@@ -1392,9 +1392,11 @@ T       7       112     +9      Privateers and Crystals
 T       15      0       +9      ffX
 T       7       96      +       - offer an alliance to race X (HOST)
 T       15      0       +9      FFX
-T       7       96      +       - offer a strong alliance to race X (HOST)
+T       7       96      +       - offer a locking alliance to race X (HOST)
 T       15      0       +9      eeX
 T       7       96      +       - cancel the alliance with race X (HOST)
+T       7       112     +9      the code of any of your ships counts; allies
+T       7       112     +9      neither fight nor hit each other's mines
 T       9       0       +18      Battle order:
 T       7       0       +9      HOST: the digits of the code set the combat order,
 T       7       0       +9      lowest first (xxx = 1000, 18x = 18, x23 = 23).
@@ -1452,10 +1454,18 @@ T       7       96      +       - send the game configuration next turn
 T       7       112     +9      PHost: in util.dat; HOST: as messages
 T       15      0       +9      noc
 T       7       96      +       - do not send configuration messages (HOST)
+T       15      0       +9      X..
+T       7       96      +       - starts with X: Super Spy can't change it
+T       7       112     +9      (HOST)
 T       9       0       +18      General rules:
 T       7       0       +9      Codes are case-sensitive: NUK is not nuk.
 T       7       0       +9      Ships and planets with the same code do not fight,
 T       7       0       +9      and a ship passes the minefields that have its code.
+T       7       0       +9      A minefield has the code of the planet nearest its
+T       7       0       +9      center (no code if the race has no planets).
+T       7       0       +9      Same code on ship and planet: the ship can beam up
+T       7       0       +9      minerals and fuel; a starbase on Force a Surrender
+T       7       0       +9      captures it.
 T       7       0       +9      Special codes never match each other (mfX does).
 T       7       0       +9      Only printable characters (HOST changes others to AAA).
 
