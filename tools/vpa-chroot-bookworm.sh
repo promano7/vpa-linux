@@ -74,7 +74,7 @@ say() { printf '\n>> %s\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 case "${1:-}" in -h|--help|help) sed -n '2,/^# =\{20,\}$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
-[ "$(id -u)" -eq 0 ] || die "hay que ejecutarlo como root: sudo $0 $*"
+[ "$(id -u)" -eq 0 ] || die "hay que ejecutarlo como root: sudo $0 $ARCH $*"
 
 check_host() {
   command -v debootstrap   >/dev/null || die "falta debootstrap (pacman -S debootstrap debian-archive-keyring)"
@@ -104,9 +104,13 @@ do_setup() {
     return 0
   fi
   [ ! -e "$CHROOT" ] || [ -z "$(ls -A "$CHROOT" 2>/dev/null)" ] || die \
-    "$CHROOT existe y no es un chroot terminado: borralo ($0 destroy) y repite"
+    "$CHROOT existe y no es un chroot terminado: borralo ($0 $ARCH destroy) y repite"
   say "Creando el chroot $SUITE/$ARCH en $CHROOT"
   mkdir -p "$CHROOT"
+  # Marca de "chroot de este script" antes de debootstrap: si el setup se
+  # corta despues (red, Ctrl-C en el apt-get), destroy puede borrarlo aunque
+  # no exista .vpa-chroot-ready y debootstrap ya haya quitado debootstrap/.
+  touch "$CHROOT/.vpa-chroot"
   debootstrap --arch="$ARCH" --variant=minbase "$SUITE" "$CHROOT" "$MIRROR"
   # Actualizaciones de seguridad y de punto, ademas del archivo base.
   cat > "$CHROOT/etc/apt/sources.list" <<EOF
@@ -204,7 +208,8 @@ case "${1:-build}" in
               NSPAWN_EXTRA=(--bind="$OUT":/out); in_chroot /bin/bash -l || true ;;
   clean-sdl3) do_setup; rm -rf "$CHROOT/root/vpa-linux/build/sdl3"
               say "build/sdl3 borrado: el proximo build recompila la SDL3" ;;
-  destroy)    [ -e "$CHROOT/.vpa-chroot-ready" ] || [ -d "$CHROOT/debootstrap" ] || \
+  destroy)    [ -e "$CHROOT/.vpa-chroot" ] || [ -e "$CHROOT/.vpa-chroot-ready" ] || \
+                [ -d "$CHROOT/debootstrap" ] || \
                 die "$CHROOT no parece un chroot de este script; no lo borro"
               say "Borrando $CHROOT"; rm -rf --one-file-system "$CHROOT" ;;
   -h|--help|help) sed -n '2,/^# =\{20,\}$/p' "$0" | sed 's/^# \{0,1\}//' ;;
