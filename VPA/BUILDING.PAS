@@ -1852,29 +1852,30 @@ begin
                 if (fcode='ald') then D:=D+alch
                 else
                 if (fcode='alm') then M:=M+alch
-                else                                 
-               
-               if (Addon.Unity) then begin                {Advanced Alchemy for Unity Addon Quapla}
-                  if (fcode='ABT')  then begin D:=D+alch div 2 + alch mod 2;M:=M+alch div 2; end
-                  else
-                  if (fcode='ABD')  then begin T:=T+alch div 2 + alch mod 2;M:=M+alch div 2; end
-                  else
-                  if (fcode='ABM')  then begin T:=T+alch div 2 + alch mod 2;D:=D+alch div 2; end
-               end else
-                
-               if (PHOST) then begin                    {Advanced Alchemy for PHOST Quapla}
-                  if (fcode='nat') then begin D:=D+alch div 2 + alch mod 2;M:=M+alch div 2; end
-                  else
-                  if (fcode='nad') then begin T:=T+alch div 2 + alch mod 2;M:=M+alch div 2; end
-                  else
-                  if (fcode='nam') then begin T:=T+alch div 2 + alch mod 2;D:=D+alch div 2; end
-               end else
-               
-               begin
-                 T:=T + alch div 3 + IIF((alch mod 3 > 0),1,0);
-                 D:=D + alch div 3 + IIF((alch mod 3 > 1),1,0);
-                 M:=M + alch div 3;
-               end;
+                else
+                {Advanced Alchemy for Unity Addon Quapla}
+                if Addon.Unity and (fcode='ABT') then begin D:=D+alch div 2 + alch mod 2;M:=M+alch div 2; end
+                else
+                if Addon.Unity and (fcode='ABD') then begin T:=T+alch div 2 + alch mod 2;M:=M+alch div 2; end
+                else
+                if Addon.Unity and (fcode='ABM') then begin T:=T+alch div 2 + alch mod 2;D:=D+alch div 2; end
+                else
+                {Advanced Alchemy for PHOST Quapla}
+                if PHOST and (fcode='nat') then begin D:=D+alch div 2 + alch mod 2;M:=M+alch div 2; end
+                else
+                if PHOST and (fcode='nad') then begin T:=T+alch div 2 + alch mod 2;M:=M+alch div 2; end
+                else
+                if PHOST and (fcode='nam') then begin T:=T+alch div 2 + alch mod 2;D:=D+alch div 2; end
+                else
+                { Cualquier otro codigo: los tres minerales. El tipo de host va
+                  en cada condicion y no en un "if PHOST" que las envuelva: asi
+                  esto se quedaba sin hacer en PHost y los suministros se
+                  gastaban a cambio de nada. }
+                begin
+                  T:=T + alch div 3 + IIF((alch mod 3 > 0),1,0);
+                  D:=D + alch div 3 + IIF((alch mod 3 > 1),1,0);
+                  M:=M + alch div 3;
+                end;
              end; {Alchemy}
              {Rafinery}
              if (IsShipFunc(TempShips[i]^,hfRefinery)) and (fcode<>'NAL') then

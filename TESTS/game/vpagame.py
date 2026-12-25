@@ -113,6 +113,10 @@ class Game:
         body = struct.pack('<%dh' % len(words), *words)
         self.util.append(struct.pack('<hH', rtype, len(body)) + body)
 
+    def phost(self, version='4.1h'):
+        """La partida la lleva PHost: VPA lo sabe por este mensaje."""
+        self.messages.append(['(-h0000)PHOST v%s' % version])
+
     # --- ficheros ---
 
     def _put(self, name, data, where=None):

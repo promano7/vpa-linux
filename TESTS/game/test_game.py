@@ -201,5 +201,49 @@ class IonStorms(GameTest):
         self.assertEqual(g.saved_storms()[10], {})
 
 
+class Alchemy(GameTest):
+    """Prevision (F) de un Merlin: 3 suministros dan 1 kt de mineral."""
+
+    def forecast(self, fcode, phost, supplies=101):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        if phost:
+            g.phost()
+        g.ship(20, 2000, 2000, hull=105, fcode=fcode, supplies=supplies,
+               T=1, D=2, M=3)
+        # la linea F suma lo del planeta (nada) y lo de sus naves
+        line = g.play('F', 'Return')[2].text_at(5, 5)
+        self.assertRegex(line, r'^N: 100 \| T: ')
+        v = dict(field.split(': ') for field in line.split(' | '))
+        return tuple(int(v[k]) for k in 'TDMS')
+
+    def test_without_friendly_code_makes_the_three_minerals(self):
+        # 101 suministros: 33 kt, 11 de cada uno, y sobran 2
+        for phost in (False, True):
+            with self.subTest(phost=phost):
+                self.assertEqual(self.forecast(b'xyz', phost), (12, 13, 14, 2))
+
+    def test_the_kilotons_left_over_go_to_tritanium_and_duranium(self):
+        for phost in (False, True):
+            with self.subTest(phost=phost):
+                self.assertEqual(self.forecast(b'xyz', phost, 96), (12, 13, 13, 0))
+
+    def test_one_mineral(self):
+        for fcode, made in ((b'alt', (34, 2, 3, 2)), (b'ald', (1, 35, 3, 2)),
+                            (b'alm', (1, 2, 36, 2))):
+            with self.subTest(fcode=fcode):
+                self.assertEqual(self.forecast(fcode, True), made)
+
+    def test_all_but_one_mineral_is_only_for_phost(self):
+        for fcode, made in ((b'nat', (1, 19, 19, 2)), (b'nad', (18, 2, 19, 2)),
+                            (b'nam', (18, 18, 3, 2))):
+            with self.subTest(fcode=fcode):
+                self.assertEqual(self.forecast(fcode, True), made)
+                self.assertEqual(self.forecast(fcode, False), (12, 13, 14, 2))
+
+    def test_NAL_does_nothing(self):
+        self.assertEqual(self.forecast(b'NAL', True), (1, 2, 3, 101))
+
+
 if __name__ == '__main__':
     unittest.main()
