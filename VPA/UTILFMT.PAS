@@ -156,7 +156,9 @@ TYPE Util18LnD = RECORD
      END;
 
 TYPE Util19Surrender = RECORD
-          sid, bid   : INTEGER;
+          sid        : INTEGER;
+          oldowner   : INTEGER;         { no esta en PHost < 1.4 }
+          bid        : INTEGER;
           baseowner  : INTEGER;
      END;
 

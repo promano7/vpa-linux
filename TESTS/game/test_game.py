@@ -485,5 +485,54 @@ class GatherBuild(GameTest):
         self.assertEqual(self.fighters(planet={'owner': 5}), [100, 80, 60, 0])
 
 
+class Starbases(GameTest):
+    """Bases ajenas que dice UTIL.DAT: al visitar un planeta (registro 5) y al
+    rendirse una nave (19)."""
+    BASE, NO_BASE = 128, 64
+
+    def planet_after(self, *records, before=None):
+        """(dueno, actividad y base) del planeta 11, que es ajeno."""
+        g = self.game(race=3)
+        g.planet(10, 2000, 2000)
+        g.xy[11] = (2010, 2000)
+        g.phost()
+        if before:
+            g.util_record(*before)
+            g.play('alt+x')
+            g.next_turn()
+            g.phost()
+        for r in records:
+            g.util_record(*r)
+        g.play('alt+x')
+        owner_activity = g.saved_blocks(b'EPLN')[g.turn][11 - 1][1] & 0xFFFF
+        return owner_activity & 0xFF, owner_activity >> 8
+
+    def test_visited_planet_with_a_base(self):
+        self.assertEqual(self.planet_after((5, 11, 50, 9, 1000, 0, 1)), (9, self.BASE))
+
+    def test_visited_planet_without_a_base(self):
+        self.assertEqual(self.planet_after((5, 11, 50, 9, 1000, 0, 0)), (9, self.NO_BASE))
+
+    def test_the_known_activity_is_kept(self):
+        # registro 6: actividad 2, que VPA guarda como 3
+        self.assertEqual(self.planet_after((5, 11, 50, 9, 1000, 0, 0), before=(6, 11, 9, 2)),
+                         (9, self.NO_BASE | 3))
+
+    def test_a_base_that_is_gone_is_forgotten(self):
+        visit = (5, 11, 50, 9, 1000, 0)
+        self.assertEqual(self.planet_after(visit + (0,), before=visit + (1,)),
+                         (9, self.NO_BASE))
+
+    def test_ships_surrender_at_a_base(self):
+        self.assertEqual(self.planet_after((19, 20, 3, 11, 9)), (9, self.BASE))
+
+    def test_impossible_surrenders_are_ignored(self):
+        self.assertEqual(self.planet_after((19, 20, 3, 0, 9), (19, 20, 3, 501, 9),
+                                           (19, 5000, 3, 11, 0), (19, 20, 11, 3)), (0, 0))
+
+    def test_a_surrender_at_our_own_base_changes_nothing(self):
+        self.assertEqual(self.planet_after((19, 20, 9, 11, 3)), (0, 0))
+
+
 if __name__ == '__main__':
     unittest.main()

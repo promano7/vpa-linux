@@ -1222,6 +1222,13 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
       WriteFile:=Yes;
     end;
 
+  { Apunta si ese planeta ajeno tiene base, sin perder su actividad industrial }
+  procedure SetBase (pid:int; base:boolean);
+    begin
+      with TEnd^.data^.eplan[pid] do
+        activity:=(activity and ($FF-EP_Base-EP_NoBase)) or IIF(base,EP_Base,EP_NoBase);
+    end;
+
   procedure ReadUtilData;
     var uh      : record
                     rtype       : int;
@@ -1282,6 +1289,7 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
         util_sdef : Util57SpecialDef ABSOLUTE util_buf;
         util_rep  : Util56Repair ABSOLUTE util_buf;
         util_ion  : Util17IonStorm ABSOLUTE util_buf;
+        util_surr : Util19Surrender ABSOLUTE util_buf;
         rep       : RepairRec;
         mexptr    : MineExplosionRecordPtr;
     begin
@@ -1358,7 +1366,12 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
                     p.colonists := util_ex.colonists DIV 100;
                     owner := util_ex.owner;
                     newpln := newpln OR (NP_Climate OR NP_CPop);
-                    { FIXME: update starbase status. This is pretty hairy. }
+                    { La base, como al leer el mensaje: sin tocar la actividad }
+                    if (id>=1) and (id<=500) and (owner<>player) and (not IsData[owner]) then
+                    begin
+                      SetBase(id,util_ex.base=1);
+                      newpln := newpln OR NP_Base;
+                    end;
                     StoreRecU;
                   end;
           6     : begin
@@ -1479,6 +1492,24 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
                       is.radius := util_ion.radius;
                       is.grow := (util_ion.grow<>0);
                       StoreRecU;
+                    end;
+                  end;
+          19    : if uh.rsize>=Sizeof(util_surr) then   { ship surrendered }
+                  begin
+                    BlockRead(f,util_surr,Sizeof(util_surr));
+                    with util_surr, TEnd^.data^ do
+                    if (bid>=1) and (bid<=500) and
+                       (baseowner>=1) and (baseowner<=11) and
+                       (baseowner<>player) and (not IsData[baseowner]) then
+                    begin
+                      eplan[bid].owner:=baseowner;
+                      SetBase(bid,Yes);
+                      { nave que no se ve este turno: la que haya es de antes }
+                      if (sid>=1) and (sid<=NUM_SHIPS) then
+                        if ship[sid]<>nil then
+                          if (ship[sid]^.when<>today) and (ship[sid]^.owner=oldowner) then
+                            ship[sid]^.owner:=baseowner;
+                      DataChg:=Yes;
                     end;
                   end;
           22    : begin                                 { Alliance }
