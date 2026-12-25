@@ -28,6 +28,7 @@ copyright notices are retained.**
 | Component | Where | License | Copyright |
 |---|---|---|---|
 | **VGA Planets Assistant** core, and all port modifications to it | most of `VPA/`, `UNIT/`, `VHLP/` | **Mozilla Public License** (the SourceForge project lists **MPL 1.1**) | Alex V. Ivlev (© 1993–1996); the VPA maintainers / VPA-TEAM (© 1998, © 2003 and later) |
+| **Changes of VPA 3.68–3.83a** taken into this port, change by change (each commit and `CHANGE.TXT` say which) | in the `VPA/` files they touch | **Mozilla Public License 2.0** ([`MPL-2.0.txt`](MPL-2.0.txt)); published for this port in <https://github.com/quapla/VPA64/tree/vpa-classic> | Steffen Frey (Quapla), of the VPA team |
 | **PCC** command code | `CC/` | **PCC II License Terms** (permissive, BSD-style) | © 2001–2024 Stefan Reuther & contributors |
 | **PHost combat viewer**, ported from PCC2ng | `VPA/PVCRALG.PAS` and the parts derived from it wired into `VPA/TCOMBAT.PAS` and `VPA/MESSAGES.PAS` | **PCC II License Terms** (permissive, BSD-style) | © Stefan Reuther & contributors |
 | **Vendored Free Pascal** run-time files | `VENDOR/` except `VENDOR/sdl3/` (`ptcgraph.pp`, `ptccrt.pp`, the `.inc` files they include, `ptc/…`) | **GNU LGPL with the static-linking exception** (the modified LGPL under which FPC ships) | © 2010–2011 Nikolay Nikolov; © 2007 Daniel Mantione; and the Free Pascal development team |

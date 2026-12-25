@@ -140,3 +140,4 @@ Registro de regeneraciones:
 | 2026-12-20 | E05 | La segunda página de la ayuda general gana la línea de F12 y «Friendly codes (F12)» en See also |
 | 2026-12-20 | E23 | Escena nueva: F12 F12, ayuda de friendly codes (entra por la página 19 y pasa a la 17). Las otras veintiuna escenas que no cambian salen idénticas a sus doradas con el binario nuevo (43 de 44 ficheros; el que falla es el `.ppm` de E05, que es el que se vuelve a dorar); E05 y E23, dos pasadas idénticas antes de dorarlas |
 | 2026-12-20 | E23 | La revisión de la rama corrige el texto de `cln` en la página 17 (solo barcos que tu raza no puede construir); dos pasadas idénticas |
+| 2026-12-25 | E15 | F6 muestra el crecimiento en clanes y no en % (2ce8722): cambian solo esos dos textos, caja (232,68)-(318,106); 5721500 − 5452200 habitantes son los 2693 clanes que salen. Las otras veintidós, idénticas |

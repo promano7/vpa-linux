@@ -1,0 +1,205 @@
+"""Pruebas de punta a punta de VPA sobre partidas sinteticas (make game-test)."""
+import unittest
+
+from vpagame import Game
+
+CONN = 8            # color de las conexiones entre planetas (cConn)
+PILL_SUP, PILL_MC = (596, 296), (596, 312)      # columna Pill: de la ficha
+
+
+class GameTest(unittest.TestCase):
+    def game(self, **kw):
+        g = Game(**kw)
+        self.addCleanup(g.close)
+        return g
+
+
+class Smoke(GameTest):
+    def test_starts_shows_a_planet_and_saves(self):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        steps = g.play('Return', 'alt+x')
+        self.assertEqual(steps[1].text_at(496, 72), 'Planet 10')
+        self.assertTrue(g.exited)
+        self.assertEqual(list(g.saved_storms()), [10])
+
+
+class Pillage(GameTest):
+    """Prevision del saqueo en la ficha de la nave y en la linea F del mapa.
+
+    Cuentas de HOST y PHost: 1 mc y 1 suministro por cada 100 clanes; muere el
+    20 % (redondeado hacia arriba) mas 120 clanes de nativos y 20 de colonos.
+    """
+
+    def pillaged(self, planet={}, ship={}):
+        g = self.game(race=4)
+        p = dict(colonists=1000, natives=5000, Nrace=1, Ngovt=5, supplies=50,
+                 funds=100, Cstat=50, Nstat=50)
+        p.update(planet)
+        g.planet(10, 2000, 2000, **p)
+        s = dict(mission=9, supplies=30, credits=500)
+        s.update(ship)
+        g.ship(20, 2000, 2000, **s)
+        steps = g.play('F', 'Return', '1')
+        ship = steps[3]
+        return (int(ship.text_at(*PILL_SUP)), int(ship.text_at(*PILL_MC)),
+                steps[2].text_at(5, 5), steps[2].text_at(5, 13))
+
+    def test_own_planet_counts_the_ship_money_once(self):
+        # 50+60 suministros al hueco de 170; 100+60 mc
+        sup, mc, total, _ = self.pillaged()
+        self.assertEqual((sup, mc), (30 + 110, 500 + 160))
+        self.assertIn('$: 660 | S: 140', total)
+
+    def test_foreign_planet_keeps_the_supplies_already_on_board(self):
+        sup, mc, total, _ = self.pillaged(planet={'owner': 5})
+        self.assertEqual((sup, mc), (30 + 110, 500 + 160))
+        self.assertIn('$: 0 | S: 0', total)     # la nave se lo lleva todo
+
+    def test_supplies_that_do_not_fit_are_sold(self):
+        # carga 200: 160 de tritanio y 30 suministros dejan sitio para 10
+        for owner in (4, 5):
+            with self.subTest(owner=owner):
+                sup, mc, _, _ = self.pillaged({'owner': owner}, {'T': 160})
+                self.assertEqual((sup, mc), (40, 500 + 160 + 100))
+
+    def test_ship_holds_10000_mc_at_most(self):
+        sup, mc, total, _ = self.pillaged({'owner': 5}, {'credits': 9900})
+        self.assertEqual((sup, mc), (140, 10000))
+        self.assertIn('$: 60 | S: 0', total)
+
+    def test_the_next_ship_takes_what_is_left(self):
+        g = self.game(race=4)
+        g.planet(10, 2000, 2000, owner=5, colonists=1000, natives=5000, Nrace=1,
+                 Ngovt=5, supplies=50, funds=100, Cstat=50, Nstat=50)
+        g.ship(20, 2000, 2000, mission=9, credits=9900)
+        g.ship(21, 2000, 2000, credits=5)
+        ship = g.play('Return', '2')[2]
+        self.assertEqual(ship.text_at(496, 72), 'Ship 21')
+        self.assertEqual(ship.text_at(*PILL_MC), '65')
+
+    def test_native_casualties(self):
+        # 5000 - (1000 + 120)
+        self.assertIn('N: 3880 Hum', self.pillaged({'owner': 5})[3])
+
+
+class PlanetSimulator(GameTest):
+    """F6."""
+
+    def simulate(self, *keys, **planet):
+        g = self.game(race=4)
+        p = dict(colonists=1000, natives=5000, Nrace=1, Ngovt=5)
+        p.update(planet)
+        g.planet(10, 2000, 2000, **p)
+        return g.play('Return', 'F6', *keys)[-1]
+
+    def test_growth_is_shown_in_clans(self):
+        s = self.simulate(Nstat=80, Cstat=100)
+        # siguiente turno: 520000 nativos y 105000 colonos
+        self.assertEqual(s.text_at(496, 68), ' Pop. : 520000')
+        self.assertEqual(s.text_at(496, 100), ' Pop. : 105000')
+        self.assertEqual(s.text_at(168, 68), 'growth: 200 Clans')
+        self.assertEqual(s.text_at(168, 100), 'growth: 50 Clans')
+
+    def test_pillage_casualties(self):
+        for clans, nat_left, col_left in ((1000, 680, 780), (1001, 680, 780)):
+            with self.subTest(clans=clans):
+                s = self.simulate('k', Nstat=50, Cstat=50,
+                                  natives=clans, colonists=clans)
+                self.assertEqual(s.text_at(496, 68), ' Pop. : %d00' % nat_left)
+                self.assertEqual(s.text_at(496, 100), ' Pop. : %d00' % col_left)
+
+    def test_goes_on_after_the_colonists_die_out(self):
+        s = self.simulate('k', '+', '+', colonists=10, Nstat=50, Cstat=50)
+        self.assertEqual(s.text_at(496, 100), 'no Colonists')
+
+
+class Connections(GameTest):
+    """Ctrl-L: conexiones entre planetas a la distancia escrita."""
+
+    def play(self, *keys):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        g.planet(11, 2040, 2000)
+        g.planet(12, 2000, 2150)
+        return [len(s.lines(CONN)) for s in g.play(*keys)]
+
+    def test_distance_is_kept_when_the_map_is_redrawn(self):
+        n = self.play('ctrl+l', '1', '6', '0', 'Return', 'F', 'F')
+        self.assertEqual(n[5:], [3, 3, 3])
+
+    def test_l_hides_and_shows_them(self):
+        n = self.play('ctrl+l', '1', '6', '0', 'Return', 'L', 'F', 'L')
+        self.assertEqual(n[5:], [3, 0, 0, 3])
+
+    def test_zero_goes_back_to_the_usual_distance(self):
+        # la de siempre es la de warp 9 (81 al): solo une 10 y 11
+        n = self.play('ctrl+l', '1', '6', '0', 'Return', 'ctrl+l', '0', 'Return', 'F')
+        self.assertEqual(n[-2:], [1, 1])
+
+    def test_escape_changes_nothing(self):
+        n = self.play('ctrl+l', 'Escape', 'F')
+        self.assertEqual(n[-1], 0)
+
+    def test_enter_alone_repeats_the_last_distance(self):
+        n = self.play('ctrl+l', '1', '6', '0', 'Return', 'ctrl+l', 'Return', 'F')
+        self.assertEqual(n[-1], 3)
+
+
+class IonStorms(GameTest):
+    """Registro 17 de UTIL.DAT (PHost 4.0j y posteriores)."""
+
+    def storm(self, g, sid, x, y, volt=160, head=45, warp=4, radius=120, grow=1):
+        g.util_record(17, sid, x, y, volt, head, warp, radius, volt // 50 + 1, grow)
+
+    def test_storm_is_read(self):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        self.storm(g, 3, 2100, 2200)
+        self.storm(g, 4, 1900, 1800, volt=80, grow=0)
+        g.play('alt+x')
+        s = g.saved_storms()[10]
+        self.assertEqual(sorted(s), [3, 4])
+        self.assertEqual(s[3], dict(x=2100, y=2200, radius=120, voltage=160, heading=45,
+                                    warp=4, grow=True, px1=-1, py1=-1, px2=-1, py2=-1))
+        self.assertEqual((s[4]['voltage'], s[4]['grow']), (80, False))
+
+    def test_previous_positions_are_those_of_the_same_storm(self):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        self.storm(g, 3, 2100, 2200)
+        self.storm(g, 4, 1900, 1800)
+        g.play('alt+x')
+        g.next_turn()
+        # en otro orden, y la 3 ya no esta: tiene que desaparecer del mapa
+        self.storm(g, 7, 2300, 2300)
+        self.storm(g, 4, 1910, 1810)
+        g.play('alt+x')
+        s = g.saved_storms()[11]
+        self.assertEqual(sorted(s), [4, 7])
+        self.assertEqual((s[4]['x'], s[4]['px1'], s[4]['px2']), (1910, 1900, -1))
+        self.assertEqual(s[7]['px1'], -1)
+
+    def test_reading_the_same_turn_again_keeps_the_previous_position(self):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        self.storm(g, 4, 1900, 1800)
+        g.play('alt+x')
+        g.next_turn()
+        self.storm(g, 4, 1910, 1810)
+        g.play('alt+x')
+        g.play('alt+x')
+        self.assertEqual(g.saved_storms()[11][4]['px1'], 1900)
+
+    def test_dead_or_impossible_storms_are_ignored(self):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        self.storm(g, 5, 2000, 2100, volt=0)
+        self.storm(g, 51, 2000, 2100)
+        self.storm(g, 0, 2000, 2100)
+        g.play('alt+x')
+        self.assertEqual(g.saved_storms()[10], {})
+
+
+if __name__ == '__main__':
+    unittest.main()

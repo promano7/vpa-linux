@@ -169,8 +169,9 @@ begin
   out_.MC := out_.MC+trunc ((out_.NATCLANS+out_.CLANS)/100);
   out_.SUP := out_.SUP+trunc ((out_.NATCLANS+out_.CLANS)/100);
     
-  out_.NATCLANS := out_.NATCLANS - trunc ((out_.NATCLANS*0.2)+121);
-  out_.CLANS := out_.CLANS - trunc ((out_.CLANS*0.2)+20);
+  { El 20 % se redondea hacia arriba, en HOST y en PHost }
+  out_.NATCLANS := out_.NATCLANS - trunc ((out_.NATCLANS*0.2)+120.9);
+  out_.CLANS := out_.CLANS - trunc ((out_.CLANS*0.2)+20.9);
   
   if out_.NATCLANS < 0 then begin
     out_.NATCLANS := 0;
@@ -1055,9 +1056,9 @@ begin
 
         if (nowPlanet.NATTYPE>0) and (trunc(nowPlanet.NATCLANS)<>0) then
         begin
-                temp := trunc((nextPlanet.NATCLANS-nowPlanet.NATCLANS)/nowPlanet.NATCLANS * 100);
-                Str(temp:5:2,s1);
-                OutTextXY(x,y,'growth: '+s1+' Clans');
+                { en clanes, no en %: dividir entre CLANS cerraba VPA (error
+                  217) con el planeta ya sin colonos }
+                OutTextXY(x,y,'growth: '+NStrD(nextPlanet.NATCLANS-nowPlanet.NATCLANS)+' Clans');
                 inc(y,2*ystep);
                 temp := (nextPlanet.NHAPPY-nowPlanet.NHAPPY);
                 Str(temp:3:0,s1);
@@ -1071,9 +1072,7 @@ begin
 
         inc(y,ystep);
 
-        temp := trunc((nextPlanet.CLANS-nowPlanet.CLANS)/nowPlanet.CLANS * 100);
-        Str(temp:5:2,s1);
-        OutTextXY(x,y,'growth: '+s1+' Clans');
+        OutTextXY(x,y,'growth: '+NStrD(nextPlanet.CLANS-nowPlanet.CLANS)+' Clans');
         inc(y,2*ystep);
         temp := (nextPlanet.CHAPPY-nowPlanet.CHAPPY);
         Str(temp:2:0,s1);

@@ -149,7 +149,7 @@ const
   qaDataChg : boolean = No;
 
   dist0                 : int = 9;
-  tmpConnDist           : int = -1;
+  tmpConnDist           : int = 0;      { distancia escrita con Ctrl-L; 0 = ninguna }
 
   StatListMax        = 10;
   StatMaskValue      = $00FF;
@@ -1042,14 +1042,20 @@ begin
   s:=GetStr(MX0,96,18);
   MouseOff;
   Clear(MX0,72,639,111);
+  { Intro sin escribir nada repite la ultima distancia; Esc no cambia nada }
   Val(s,d,a);
+  if (s='') and (GetStrKey<>27) then begin d:=dist0; a:=0 end;
 
-  if d>=0 then
+  if (a=0) and (d>=0) then
   begin
+    { La distancia se queda puesta en lugar de ConnectionDist y se enciende
+      la capa L; con 0 se vuelve a ConnectionDist. }
     if (d>0) then dist0:=d;
-    tmpConnDist:=dist0;
-    DrawMap(Yes);
+    tmpConnDist:=d;
+    showL:=Yes;
+    WriteShows;
   end;
+  DrawMap(Yes);
   MouseDisabled:=False;
   MouseOn;
 end;
@@ -5429,24 +5435,14 @@ begin
 end;
 
 procedure ExtFeatDrawMapBeginHook;
-var   xx,yy     : int;
+var   dist      : int;
 begin
   if (IonFcTurns>0) then DrawIonForecast(IonFcTurns);
   if showL then
   begin
     {DrawTerritory;}
-    if (ConnectionDist<10) then
-      DrawConnections( ConnectionDist, cConn, true )
-    else
-      DrawConnections( ConnectionDist, cConn, false );
-  end;
-  if (tmpConnDist>0) then begin
-{    SetViewPort(0,0,479,479,ClipOn);}
-    if (tmpConnDist<10) then
-      DrawConnections( tmpConnDist, cConn, true )
-    else
-      DrawConnections( tmpConnDist, cConn, false );
-    tmpConnDist:=-1;
+    dist:=IIF(tmpConnDist>0,tmpConnDist,ConnectionDist);
+    DrawConnections( dist, cConn, dist<10 );
   end;
 end;
 
