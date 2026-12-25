@@ -53,8 +53,7 @@ el bloque.
 
 ### Bloque 1: 3.68 a 3.71
 
-**Programado el 2026-12-25; faltan las pruebas de la sección 5 con partidas
-reales.** Sale como 3.71.1. Steffen reúne 3.68-3.70 en un commit.
+**Programado y probado el 2026-12-25; falta jugar un turno con la rama.** Sale como 3.71.1. Steffen reúne 3.68-3.70 en un commit.
 
 | Tipo | Cambio | Resultado |
 |---|---|---|
@@ -68,9 +67,12 @@ reales.** Sale como 3.71.1. Steffen reúne 3.68-3.70 en un commit.
 | Mejora | Orbiter (3.68) | fuera |
 
 `make visual-test` (X11): 23 de 23, con E15 vuelta a dorar por el texto del
-crecimiento de F6. Falta comprobar con una partida de PHost 4 que tenga
-tormentas que el campo Growth del registro 17 coincide con el mensaje (la de
-referencia, turno 90, no trae ninguna).
+crecimiento de F6.
+
+Tormentas comprobadas con la partida de Alexander (PHost 4.1h, turno 46): los
+cinco registros 17 coinciden en todos sus campos con su mensaje (Growth: 1 crece,
+0 mengua), y VPA guarda lo mismo leyendo solo los mensajes, solo `UTIL.DAT` o los
+dos, con y sin turnos anteriores.
 
 ### Bloque 2: 3.72 y 3.73
 
