@@ -3,6 +3,8 @@ import unittest
 
 from vpagame import Game
 
+PILL_SUP, PILL_MC = (596, 296), (596, 312)      # columna Pill: de la ficha
+
 
 class GameTest(unittest.TestCase):
     def game(self, **kw):
@@ -19,6 +21,65 @@ class Smoke(GameTest):
         self.assertEqual(steps[1].text_at(496, 72), 'Planet 10')
         self.assertTrue(g.exited)
         self.assertEqual(list(g.saved_storms()), [10])
+
+
+class Pillage(GameTest):
+    """Prevision del saqueo en la ficha de la nave y en la linea F del mapa.
+
+    Cuentas de HOST y PHost: 1 mc y 1 suministro por cada 100 clanes; muere el
+    20 % (redondeado hacia arriba) mas 120 clanes de nativos y 20 de colonos.
+    """
+
+    def pillaged(self, planet={}, ship={}):
+        g = self.game(race=4)
+        p = dict(colonists=1000, natives=5000, Nrace=1, Ngovt=5, supplies=50,
+                 funds=100, Cstat=50, Nstat=50)
+        p.update(planet)
+        g.planet(10, 2000, 2000, **p)
+        s = dict(mission=9, supplies=30, credits=500)
+        s.update(ship)
+        g.ship(20, 2000, 2000, **s)
+        steps = g.play('F', 'Return', '1')
+        ship = steps[3]
+        return (int(ship.text_at(*PILL_SUP)), int(ship.text_at(*PILL_MC)),
+                steps[2].text_at(5, 5), steps[2].text_at(5, 13))
+
+    def test_own_planet_counts_the_ship_money_once(self):
+        # 50+60 suministros al hueco de 170; 100+60 mc
+        sup, mc, total, _ = self.pillaged()
+        self.assertEqual((sup, mc), (30 + 110, 500 + 160))
+        self.assertIn('$: 660 | S: 140', total)
+
+    def test_foreign_planet_keeps_the_supplies_already_on_board(self):
+        sup, mc, total, _ = self.pillaged(planet={'owner': 5})
+        self.assertEqual((sup, mc), (30 + 110, 500 + 160))
+        self.assertIn('$: 0 | S: 0', total)     # la nave se lo lleva todo
+
+    def test_supplies_that_do_not_fit_are_sold(self):
+        # carga 200: 160 de tritanio y 30 suministros dejan sitio para 10
+        for owner in (4, 5):
+            with self.subTest(owner=owner):
+                sup, mc, _, _ = self.pillaged({'owner': owner}, {'T': 160})
+                self.assertEqual((sup, mc), (40, 500 + 160 + 100))
+
+    def test_ship_holds_10000_mc_at_most(self):
+        sup, mc, total, _ = self.pillaged({'owner': 5}, {'credits': 9900})
+        self.assertEqual((sup, mc), (140, 10000))
+        self.assertIn('$: 60 | S: 0', total)
+
+    def test_the_next_ship_takes_what_is_left(self):
+        g = self.game(race=4)
+        g.planet(10, 2000, 2000, owner=5, colonists=1000, natives=5000, Nrace=1,
+                 Ngovt=5, supplies=50, funds=100, Cstat=50, Nstat=50)
+        g.ship(20, 2000, 2000, mission=9, credits=9900)
+        g.ship(21, 2000, 2000, credits=5)
+        ship = g.play('Return', '2')[2]
+        self.assertEqual(ship.text_at(496, 72), 'Ship 21')
+        self.assertEqual(ship.text_at(*PILL_MC), '65')
+
+    def test_native_casualties(self):
+        # 5000 - (1000 + 120)
+        self.assertIn('N: 3880 Hum', self.pillaged({'owner': 5})[3])
 
 
 class PlanetSimulator(GameTest):

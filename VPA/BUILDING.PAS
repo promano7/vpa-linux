@@ -1417,6 +1417,7 @@ var
    HullRace : int;
    k,i,jj,mkt : int;
    Rt,Rd,Rm,Rcash,RSup: long;
+   shipMC,shipSup,plMC,plSup : long; { saqueo: parte de las naves y del planeta }
    targetfighters,x,y,hn : word;
    CloneCost_ : double;
 
@@ -2252,6 +2253,7 @@ end;
   end;
 
    {8. ship unload}
+   shipMC:=0; shipSup:=0;
    if (lplan <> nil) then begin
    for i:=1 to NUM_SHIPS do
      if (TempShips[i]<>nil) then
@@ -2273,6 +2275,8 @@ end;
              inc(M       ,TempShips[i]^.M);
              inc(funds   ,TempShips[i]^.credits);
              inc(supplies,TempShips[i]^.Sup);
+             inc(shipMC  ,TempShips[i]^.credits);
+             inc(shipSup ,TempShips[i]^.Sup);
              end;
            end;
        end;
@@ -2513,8 +2517,9 @@ end;
           supplies := supplies+trunc ((natives+colonists)/100);
 
           { Done later in Population Growth }
-          natives := natives - trunc ((natives*0.2)+121);
-          colonists := colonists - trunc ((colonists*0.2)+20);
+          { (el 20 % se redondea hacia arriba, en HOST y en PHost) }
+          natives := natives - trunc ((natives*0.2)+120.9);
+          colonists := colonists - trunc ((colonists*0.2)+20.9);
 
           if natives < 0 then begin
             natives := 0;
@@ -2529,28 +2534,34 @@ end;
         end;
       end;
       if (k=1) then begin
-        k:=funds; jj:=supplies;  {Move $ and S on Ships}
-        
+        { funds y supplies incluyen ya la carga de las naves descargadas en
+          8; esa parte no se saquea. El botin sale solo de lo que hay en el
+          planeta. }
+        plMC:=MaxL(funds-shipMC,0); plSup:=MaxL(supplies-shipSup,0);
+
         {Lowest ID Klingon-Ship gets first}
         for i:=1 to NUM_SHIPS do
         if (TempShips[i]<>nil) and (GoodShips^[i]) then
         if (TempShips[i]^.x =TTurn^.data^.xyplan[number,1]) and 
         (TempShips[i]^.y =TTurn^.data^.xyplan[number,2])  {over Planet?}
         and (Race[RealShipOwner(i)]=4) then begin
-           if jj>0 then begin 
-            with TempShips[i]^ do 
-              RSup := min( Hulls[hull].cargo-T-D-M-Sup-colonists-TFnum,jj); { fill cargo with Sups}
-            TempShips[i]^.sup := RSup; {up to max}
-            jj := jj-RSup; { remaining sups}
-            k := k+jj;
-            funds := funds+jj; supplies := supplies-jj;
-            jj := 0;  {Sell rest of supplies}                  
-           end;
-           if k>0 then begin
-            RCash := min(10000,TempShips[i]^.credits+k);
-            k := k+TempShips[i]^.credits-RCash;
-            TempShips[i]^.credits := RCash; {to be optimized up to 10000MC}
-            {writeln('P-ID: ',i,' $: ',TempShips[i]^.credits,' S: ',TempShips[i]^.sup);                  }
+           with TempShips[i]^ do begin
+            { suministros hasta llenar la bodega; el resto se vende }
+            RSup := MaxL(MinL(Hulls[hull].cargo-T-D-M-Sup-colonists-TFnum,plSup),0);
+            inc(Sup,RSup);
+            dec(plSup,RSup);
+            inc(plMC,plSup);
+            inc(funds,plSup); dec(supplies,plSup);
+            plSup := 0;
+            { dinero, hasta 10000 mc por nave }
+            RCash := MaxL(MinL(10000-credits,plMC),0);
+            inc(credits,RCash);
+            dec(plMC,RCash);
+            { si la nave no se descargo en 8, su botin sale de las cuentas }
+            if not ((lplan^.owner = owner) or
+                    ((lbase<>nil) and (lbase^.order = 4))) then begin
+              dec(supplies,RSup); dec(funds,RCash);
+            end;
            end;
         end; 
       end;

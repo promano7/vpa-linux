@@ -1187,6 +1187,10 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
 ! pillage: the clans killed (20% plus 120 of natives and 20 of colonists)
   are rounded up, as HOST and PHost do: one clan more or less, in F6 and
   in the forecast. From VPA 3.70
+! pillage forecast ("Pill:" on the ship screen, and the F line of the map):
+  the supplies already on board were lost, and the money and supplies of
+  the planet did not add up. Over a planet of your own, the money of the
+  ships in orbit was counted twice. From VPA 3.71, reworked
 
 TODO:
 · Enlarge Data-Field of Common Mistakes, and give better names
