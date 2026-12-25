@@ -90,6 +90,9 @@ la respuesta de Alexander.
 | Mejora | Funciones del casco mejor escritas en la pantalla de construcción | **fuera** |
 | Mejora | Previsión con las misiones extendidas 24 y 32 | hecho y **rehecho**: en 3.83a no hay 24, no se carga nada del planeta y la 32, que es solo de cazas, hace torpedos |
 
+`make visual-test` (X11): 23 de 23, con E06 vuelta a dorar por la experiencia. La
+partida de referencia tiene niveles de experiencia y sus propios valores EP.
+
 De la experiencia no se cuentan el combate ni las tormentas, que no se saben de
 antemano, ni la bonificación de las naves Academy: el modelo de funciones de
 casco del port (`HullFunc^`, 0 a 19) no las distingue. Que una nave en
