@@ -268,6 +268,13 @@ type
                           sid, reason, unitid, damage, crew : int;
                         end;
         RepairArr     = array[1..NUM_SHIPS] of RepairRec;
+        { Nave que ha volado entre minas ajenas (mensaje de PHost) }
+        PassageRec    = record
+                          sid, ly       : int;
+                          msg           : int;  { n. del mensaje guardado, o 0 }
+                          fromend       : int;  { 1: contar desde la llegada }
+                        end;
+        PassageArr    = array[1..NUM_SHIPS] of PassageRec;
         boolptr = ^boolean;
 
 type
@@ -296,6 +303,8 @@ type
                             buildQ         : ^BuildQData;       {last Base that built}
                             repnum         : int;               { # de informes de reparacion }
                             repair         : ^RepairArr;        { solo repnum entradas reservadas }
+                            passnum        : int;               { # de naves entre minas }
+                            passage        : ^PassageArr;       { solo passnum entradas reservadas }
                           end;
 
         Score4          =       array [1..4] of int;
@@ -480,6 +489,7 @@ const
         SEXP_TAG = $50584553;   { SEXP }
         BQ_TAG  = $51444c42;    { BLDQ } 
         RP_TAG  = $52504552;    { REPR }
+        MP_TAG  = $5341504D;    { MPAS }
 
         TurnVer : int = 0;
 
@@ -1013,6 +1023,7 @@ procedure UnLockReservedMemory (m:long);
 function  Distance2 (x1,y1,x2,y2:int) : long;
 function  Distance (x1,y1,x2,y2:int) : long;
 function  Distance2Wrap (x1,y1,x2,y2:int) : long;
+function  LastMove (const h:SRec; var dx,dy:long) : boolean;
 function  Ceil (a:single) : longint;
 function  ERND (a:single) : longint;
 function  TSearch (turn:int) : tptr;
@@ -1082,6 +1093,9 @@ procedure NewBuildQData(t : tptr);
 procedure PutBuildQ(pid, exp : int);
 procedure ClearRepairs(t : tptr);
 procedure AddRepair(t : tptr; const r : RepairRec);
+procedure ClearPassages(t : tptr);
+procedure AddPassage(t : tptr; const r : PassageRec);
+function  FindPassage(t : tptr; sid:int) : int;
 function ControlPosition(xt:xtype; id:int):long;
 function  UnderTow (id:int) : int;       { tower's id or 0 }
 function  InGravityWell(pid:int;x,y:int):boolean;
@@ -1170,6 +1184,23 @@ function Distance2Wrap (x1,y1,x2,y2:int) : long;
     Distance2Wrap:=dx*dx+dy*dy
   end;
 
+
+{ Desplazamiento de la nave en su ultimo turno, por el camino mas corto si el
+  mapa da la vuelta. No, si no se sabe donde estaba. }
+function LastMove (const h:SRec; var dx,dy:long) : boolean;
+  begin
+    LastMove:=No;
+    dx:=0; dy:=0;
+    if h.px1=-1 then Exit;
+    dx:=long(h.x)-h.px1;
+    dy:=long(h.y)-h.py1;
+    if MapWrap then
+    begin
+      if Abs(dx)>MapSize div 2 then dec(dx,long(MapSize)*Sign(dx));
+      if Abs(dy)>MapSize div 2 then dec(dy,long(MapSize)*Sign(dy));
+    end;
+    LastMove:=Yes;
+  end;
 
 function Ceil (a:single) : longint;
   begin
@@ -1530,6 +1561,50 @@ procedure AddRepair(t : tptr; const r : RepairRec);
       repair^[repnum]:=r;
     end;
   end;
+
+{ Naves que han volado entre minas: igual que los informes de reparacion. }
+procedure ClearPassages(t : tptr);
+  begin
+    if (t=nil) or (t^.data=nil) then Exit;
+    with t^.data^ do
+    begin
+      if passage<>nil then FreeMem(passage, long(passnum)*SizeOf(PassageRec));
+      passage:=nil;
+      passnum:=0;
+    end;
+  end;
+
+procedure AddPassage(t : tptr; const r : PassageRec);
+  var   p       : ^PassageArr;
+  begin
+    if (t=nil) or (t^.data=nil) then Exit;
+    if (r.sid<1) or (r.sid>NUM_SHIPS) or (r.ly<1) then Exit;
+    if FindPassage(t,r.sid)<>0 then Exit;
+    with t^.data^ do
+    begin
+      CheckMem(long(passnum+1)*SizeOf(PassageRec));
+      GetMem(p, long(passnum+1)*SizeOf(PassageRec));
+      if passage<>nil then
+      begin
+        Move(passage^, p^, long(passnum)*SizeOf(PassageRec));
+        FreeMem(passage, long(passnum)*SizeOf(PassageRec));
+      end;
+      passage:=p;
+      inc(passnum);
+      passage^[passnum]:=r;
+    end;
+  end;
+
+{ Entrada de esa nave en el turno t, o 0 si no volo entre minas. }
+function  FindPassage(t : tptr; sid:int) : int;
+  var   i       : int;
+  begin
+    FindPassage:=0;
+    if (t=nil) or (t^.data=nil) then Exit;
+    with t^.data^ do
+      for i:=1 to passnum do
+        if passage^[i].sid=sid then begin FindPassage:=i; Exit end;
+  end;
   
   
 function  ExperienceLevelName(exp:int):string;
@@ -1666,6 +1741,7 @@ procedure DisposeTurnData (t:tptr);
       if planetexp<>nil then Dispose(planetexp);
     end;
     ClearRepairs(t);
+    ClearPassages(t);
     Dispose(t^.data);
     t^.data:=nil;
   end;
@@ -1699,6 +1775,7 @@ function LoadTurnData (t:tptr) : boolean;
         f       : file;
         isxyplan: boolean;
         rep     : RepairRec;
+        pas     : PassageRec;
   function NoMem (m:word) : boolean;
     begin
       NoMem:=No;
@@ -1881,6 +1958,18 @@ function LoadTurnData (t:tptr) : boolean;
           begin
             BlockRead(f,rep,SizeOf(RepairRec));
             AddRepair(t,rep);
+          end;
+          Seek(f,fp+b.size);
+        end else
+        if b.tag=MP_TAG then
+        begin
+          ClearPassages(t);
+          k:=b.number;
+          if long(k)*SizeOf(PassageRec)>b.size then k:=b.size div SizeOf(PassageRec);
+          for i:=1 to k do
+          begin
+            BlockRead(f,pas,SizeOf(PassageRec));
+            AddPassage(t,pas);
           end;
           Seek(f,fp+b.size);
         end else

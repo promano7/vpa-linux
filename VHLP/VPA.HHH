@@ -494,8 +494,7 @@ T       15      0       +9      Ctrl-R
 T       7       72      +       - set the same random friendly code on all ships
 T       7       88      +9        that have the same fc as the selected ship
 T       15      0       +9      Y
-T       7       72      +       - build torpedoes/fighters and load them onto
-T       7       88      +9        the ship (at starbase) [M.O.T.]
+T       7       72      +       - build and load torps/fighters at base [M.O.T.]
 T       15      0       +9      C
 T       7       72      +       - load/unload/jettison cargo [M.O.T.]
 T       15      0       +9      T
@@ -525,6 +524,8 @@ T       15      0       +9      Ctrl-N
 T       7       72      +       - view and edit ship note
 T       15      0       +9      Alt-I
 T       7       72      +       - drag-prediction (if in class 4 or 5 ion storms)
+T       15      0       +9      Alt-M
+T       7       72      +       - part of last move in mines: from start or end
 
 T       15      0       +14     Left Mouse Button                              Enter
 T       7       144     +       is functionally equal to the       key

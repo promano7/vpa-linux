@@ -21,14 +21,14 @@ uses	AuxF,StrF,Mouse,Keyboard,vpagraph,Screen,VPAData,Messages,MsgRead,Config,RS
 
 const	CreatedNewBase	: boolean = No;
 
-const   KnownTagN	= 22;
+const   KnownTagN	= 23;
 	KnownTag	: array [-3..KnownTagN] of long =
 			( T_TAG,V_TAG,IM_TAG,MO_TAG, { -3..0 are not rewritten }
 			  P_TAG,B_TAG,S_TAG,M_TAG,
 			  I_TAG,U_TAG,W_TAG,E_TAG,N_TAG,XY_TAG,
 			  A_TAG,OM_TAG,PP_TAG,VE_TAG,
 			  PH_TAG,PW_TAG,SC_TAG,RE_TAG,
-        SEXP_TAG,PEXP_TAG,BQ_TAG,RP_TAG );
+        SEXP_TAG,PEXP_TAG,BQ_TAG,RP_TAG,MP_TAG );
 
 procedure SaveData;
   var	tb		: TBlock;
@@ -296,6 +296,15 @@ procedure SaveData;
         b.number := repnum;
         BlockWrite(f,b,Sizeof(b));
         BlockWrite(f,repair^,b.size);
+        IF IOResult<>0 then RunError(252);
+      end;
+
+      if passnum>0 then begin           { naves que volaron entre minas }
+        b.tag := MP_TAG;
+        b.size := long(passnum)*SizeOf(PassageRec);
+        b.number := passnum;
+        BlockWrite(f,b,Sizeof(b));
+        BlockWrite(f,passage^,b.size);
         IF IOResult<>0 then RunError(252);
       end;
 

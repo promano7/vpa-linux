@@ -509,6 +509,17 @@ Natives 9,1
 Climate [Climate],[=]
 End
 
+; *** Our ship flew through enemy mines (PHOST)
+; VPA marks the ship if no known field explains it, and highlights that part
+; of its last move. Keep must stay without parameters.
+Message MinePassage
+Check   1,[SUBSPACE MESSAGE]
+Check   4,[have passed through]
+Check   7,[mines last turn]
+Dist    6,[passed through]
+Keep
+End
+
 ; *** Cloak failure (PHOST)
 Message Common
 Check   1,[Cloak Failure]

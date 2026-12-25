@@ -312,6 +312,51 @@ function HiddenByStorm (const m:MRec) : boolean;
         begin HiddenByStorm:=Yes; Exit end;
   end;
 
+{ Marca las naves que volaron entre minas cuando el campo no esta en el mapa:
+  los campos ajenos conocidos no explican la distancia que dice el mensaje. Se
+  dejan 5 al de margen, por el redondeo y porque los campos vistos en turnos
+  anteriores ya han encogido algo. Hay que llamarla con las minas ya leidas. }
+procedure MarkHiddenMines;
+  const Slack   = 5;
+  var   i,j,k,n : int;
+        inside  : int;
+        d       : long;
+        xx,yy   : int;
+        dx,dy   : long;
+        h       : sptr;
+        a       : MapMark;
+  begin
+    with TEnd^.data^ do
+    for i:=1 to passnum do
+    begin
+      h:=ship[passage^[i].sid];
+      if (h=nil) or (h^.when<>today) then Continue;
+      LastMove(h^,dx,dy);
+      d:=Round(Sqrt(dx*dx+dy*dy));
+      n:=Max(d,1);
+      inside:=0;
+      for j:=1 to n do          { un punto por al, sin contar la salida }
+      begin
+        xx:=h^.x-dx+Round(dx*j/n);
+        yy:=h^.y-dy+Round(dy*j/n);
+        for k:=1 to 500 do
+          if (mines[k]<>nil) and (mines[k]^.owner<>player) and
+             (Distance2Wrap(xx,yy,mines[k]^.x,mines[k]^.y)<=mines[k]^.units) then
+            begin inc(inside); Break end;
+      end;
+      if inside>=Min(passage^[i].ly-Slack,d) then
+        if inside>0 then Continue;
+      FillChar(a,SizeOf(a),0);
+      a.mtype:=mrkFlag;
+      a.color:=Yellow;
+      a.x:=h^.x; a.y:=h^.y;
+      if passage^[i].msg>0 then a.bind:=passage^[i].msg
+                           else a.bind:=-passage^[i].sid;
+      CreateMark(a);
+      DataChg:=Yes;
+    end;
+  end;
+
 procedure BackTrack (h0:sptr; var h:SRec; id:int; KeepWP:boolean);
   var xx,yy,xx0,yy0,p : int;
   hyp   : boolean;
@@ -1241,6 +1286,7 @@ procedure ReadData;
           mines[k]^.units:=0;
           Break;
               end;
+        MarkHiddenMines;
         for k:=1 to 50 do { clear old ion storms }
           if (ion[k]<>nil) and (ion[k]^.radius=0) then
             begin Dispose(ion[k]); ion[k]:=nil end;

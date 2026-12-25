@@ -46,19 +46,21 @@ type    MsgType = (mData,
                    mBattle,mPlanetBattle,mExplosion,
                    mHConfig1,mHConfig2,mHConfig3,mHConfig4,mHConfig5,
                    mHConfig6,mHConfig7,mHConfig8,mHConfig9,mHConfig10,
-                   mPBP,mPillage,mSpaceDock,mMineExplosion,  {35 + unknwon}
+                   mPBP,mPillage,mSpaceDock,mMineExplosion,
+                   mMinePassage,  {36 + unknown}
                    mUnknown );  { UNKNOWN must be the last }
 const   MsgT1   = mData;
-        MsgT2   = mMineExplosion;
-        MsgNames: array [1..7,1..50] of char =
+        MsgT2   = mMinePassage;
+        MsgNames: array [1..8,1..50] of char =
                 ( 'DATA E-MAIL COMMON MARKER OWNMINES GATHERMINES ENE',
                   'MYMINES ENEMYMINESOUTSIDE ENEMYMINESINSIDE SENSORS',
                   'WEEP DISTRESSCALL SURRENDER EXPLORATION DARKSENSE ',
                   'SUPERSPY BIOSCANNER IONSTORM WORMHOLE BATTLE PLANE',
                   'TBATTLE EXPLOSION HCONFIG1 HCONFIG2 HCONFIG3 HCONF',
                   'IG4 HCONFIG5 HCONFIG6 HCONFIG7 HCONFIG8 HCONFIG9 H',
-                  'CONFIG10 PBP PILLAGE SPACEDOCK MINEEXPLOSION      '); {35}
-        MsgRType: array [MsgT1..MsgT2] of char = '@!!AMMMMMEEEPPPPIWYZXHHHHHHHHHH!PBU'; {35}
+                  'CONFIG10 PBP PILLAGE SPACEDOCK MINEEXPLOSION MINEP',
+                  'ASSAGE                                            '); {36}
+        MsgRType: array [MsgT1..MsgT2] of char = '@!!AMMMMMEEEPPPPIWYZXHHHHHHHHHH!PBUS'; {36}
 type    MsgFlds = (mfObject,mfData,
                    mfX,mfY,mfId,mfOwner,mfMines,mfWeb,mfGather,mfActivity,mfRadius,
                    mfVoltage,mfHeading,mfWarp,mfGrow,
@@ -121,7 +123,8 @@ const   MsgF1   = mfObject;
                   [mfAdvRef,mfBioScan,mfRamScoop,mfVPAExtra],
                   [mfPBP],
                   [mfId,mfNClans], [mfShipName,mfPlanet],
-                  [mfX,mfY,mfX2,mfY2,mfMines] ); {35}
+                  [mfX,mfY,mfX2,mfY2,mfMines],
+                  [mfDist] ); {36}
         MsgTChar: array [1..14] of char = '9defilmnpstwyz';
         MsgTLock: array [1..14] of word =
                  (0,LockP,LockS,LockS,LockI,LockM,LockM,0,LockP,LockS,LockP,LockS,LockP,LockP);
@@ -1108,6 +1111,7 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
 
   { write back changes after parsing a message }
   procedure StoreRec;
+    var pas     : PassageRec;
     begin
       StoreRecGen(true);
       if (writeUtilData) then
@@ -1119,6 +1123,15 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
           inc(keeplist^[1]);
           keeplist^[1+keeplist^[1]]:=n;
           KeepMark;
+        end;
+        if (mt=mMinePassage) and (msgobj and LockHi=LockS) and (msgdate=today) then
+        begin
+          pas.sid:=msgobj and LockLo;
+          pas.ly:=dist;
+          pas.msg:=0; if keep then pas.msg:=keeplist^[1];
+          pas.fromend:=0;
+          AddPassage(TEnd,pas);
+          DataChg:=Yes;
         end;
       end;
     end;
@@ -1275,7 +1288,8 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
       { Los datos del turno nuevo empiezan siendo los del anterior: en un
         turno nuevo se borran sus informes de reparacion aunque no haya
         UTIL.DAT. Si lo hay, se borran siempre, porque se vuelven a leer. }
-      if (race=player) and lookmsg then ClearRepairs(TEnd);
+      if (race=player) and lookmsg then
+        begin ClearRepairs(TEnd); ClearPassages(TEnd) end;
       UTIL_DAT:='UTIL'+pls+'.DAT';
       if not OpenRW(f,UTIL_DAT,No) then Exit;
       if race=player then ClearRepairs(TEnd);

@@ -313,5 +313,92 @@ class MinesUnderAStorm(GameTest):
         self.assertEqual(self.mines_left((2090, 2000, 80), IonStormsHideMines='No'), [])
 
 
+class HiddenMines(GameTest):
+    """"We passed through N light years of mines", de PHost."""
+    MINES = 12          # color del tramo entre minas
+    TRAIL = 5           # y del resto del trayecto
+    PASSAGES = b'MPAS'
+
+    def fly(self, ly, *keys, field=None, dx=60):
+        """La nave 20 vuela dx al hacia el este, desde (2000,2000)."""
+        g = self.game(race=3)
+        g.planet(10, 2000 + dx, 2000)
+        g.phost()
+        g.ship(20, 2000, 2000)
+        g.play('alt+x')
+        g.next_turn()
+        g.phost()
+        g.ships = []
+        g.ship(20, 2000 + dx, 2000)
+        if ly:
+            g.message('(-s0020)<<< SUBSPACE MESSAGE >>>', '', 'SHIP 20',
+                      'We have passed through a', 'mine field.',
+                      'We passed through  %d' % ly, 'light years of mines last turn.')
+        if field:
+            x, y, units = field
+            g.util_record(0, 7, x, y, 9, units, 0, 0, 0, 2)
+        self.steps = g.play('Return', 'Tab', 'Tab', '1', *keys)
+        return g
+
+    def spans(self, step, color):
+        """Tramos horizontales de ese color, de izquierda a derecha."""
+        return sorted((a[0], b[0]) for a, b in self.steps[step].lines(color)
+                      if a[1] == b[1] == 240 or a[1] == b[1] == 239)
+
+    def test_the_message_is_read(self):
+        g = self.fly(43, 'alt+x')
+        self.assertEqual([r[:2] for r in g.saved_blocks(self.PASSAGES)[11]], [[20, 43]])
+
+    def test_the_part_in_mines_starts_where_the_ship_started(self):
+        self.fly(20)
+        (start, edge), = self.spans(4, self.MINES)
+        (edge2, ship), = self.spans(4, self.TRAIL)
+        self.assertEqual(edge, edge2)
+        self.assertAlmostEqual((edge - start) / (ship - start), 20 / 60, delta=0.03)
+
+    def test_alt_m_counts_from_the_arrival(self):
+        self.fly(20, 'alt+m')
+        # Alt-M borra lo dibujado (XOR) y dibuja lo nuevo: vale lo ultimo
+        last = {e[5]: sorted((e[1], e[3])) for e in self.steps[5] if e[0] == 'L'}
+        (start, edge), (edge2, ship) = last[self.TRAIL], last[self.MINES]
+        self.assertEqual(edge, edge2)
+        self.assertAlmostEqual((edge - start) / (ship - start), 40 / 60, delta=0.03)
+
+    def test_alt_m_is_remembered(self):
+        g = self.fly(20, 'alt+m', 'alt+x')
+        self.assertEqual(g.saved_blocks(self.PASSAGES)[11][0][3], 1)
+
+    def test_the_whole_flight_in_mines(self):
+        for ly in (60, 61):
+            with self.subTest(ly=ly):
+                self.fly(ly)
+                self.assertEqual(len(self.spans(4, self.MINES)), 1)
+                self.assertEqual(self.spans(4, self.TRAIL), [])
+
+    def test_without_the_message_the_path_is_as_always(self):
+        self.fly(0, 'alt+m')
+        for step in (4, 5):
+            self.assertEqual(self.spans(step, self.MINES), [])
+        self.assertEqual(len(self.spans(4, self.TRAIL)), 1)
+
+    def marks(self, *a, **kw):
+        g = self.fly(*a, **kw)
+        g.play('alt+x')
+        return [r[1:3] for r in g.saved_blocks(b'MARK')[11]]
+
+    def test_ship_is_marked_when_the_field_is_not_on_the_map(self):
+        self.assertEqual(self.marks(43), [[2060, 2000]])
+
+    def test_ship_is_not_marked_when_the_field_is_on_the_map(self):
+        # radio 30, centro a 13 al de la salida: tapa los 43 primeros
+        self.assertEqual(self.marks(43, field=(2013, 2000, 900)), [])
+
+    def test_ship_is_marked_when_the_known_field_explains_only_a_part(self):
+        self.assertEqual(self.marks(43, field=(2000, 2000, 100)), [[2060, 2000]])
+
+    def test_a_field_far_from_the_path_explains_nothing(self):
+        self.assertEqual(self.marks(43, field=(2030, 2100, 900)), [[2060, 2000]])
+
+
 if __name__ == '__main__':
     unittest.main()

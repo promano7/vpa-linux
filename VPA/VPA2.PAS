@@ -394,6 +394,51 @@ procedure DrawPath;
     begin
       NearBy:=(Abs(x1-x2)<=3) and (Abs(y1-y2)<=3);
     end;
+  { Ultimo trayecto de una nave que ha volado entre minas: esa parte va con
+    trazo grueso y el resto como siempre. Donde se juntan esta el borde del
+    campo, si la nave salia de el (o si entraba, contando desde la llegada). }
+  function DrawMinePath : boolean;
+    var   k               : int;
+          dx,dy           : long;
+          d               : double;
+          part            : double;       { parte entre minas, de 0 a 1 }
+          xs,ys,xb,yb     : int;          { salida y borde, en pantalla }
+    begin
+      DrawMinePath:=No;
+      k:=FindPassage(TTurn,lock and LockLo);
+      if k=0 then Exit;
+      if not LastMove(TTurn^.data^.ship[lock and LockLo]^,dx,dy) then Exit;
+      d:=Sqrt(dx*dx+dy*dy);
+      if d<1 then Exit;
+      part:=TTurn^.data^.passage^[k].ly/d;
+      if TTurn^.data^.passage^[k].ly>d-1 then part:=1;
+      Abs2Scr(px1,py1,xs,ys);
+      if MapWrap then
+      begin
+        if long(Abs(xs-sx1))>MapSSize div 2 then dec(xs,MapSSize*Sign(xs-sx1));
+        if long(Abs(ys-sy1))>MapSSize div 2 then dec(ys,MapSSize*Sign(ys-sy1));
+      end;
+      if TTurn^.data^.passage^[k].fromend=0 then
+      begin
+        xb:=xs+Round((sx1-xs)*part); yb:=ys+Round((sy1-ys)*part);
+        SetLineStyle(UserBitLn,$6666,NormWidth);
+        if part<1 then DrawWLine(xb,yb,sx1,sy1,No);
+        SetLineStyle(SolidLn,0,ThickWidth);
+        SetColor(IIF(showT,8,IIF(DScolorT=Black,Black,cmMinePath)));
+        DrawWLine(xs,ys,xb,yb,No);
+      end
+      else begin
+        xb:=sx1+Round((xs-sx1)*part); yb:=sy1+Round((ys-sy1)*part);
+        SetLineStyle(UserBitLn,$6666,NormWidth);
+        if part<1 then DrawWLine(xb,yb,xs,ys,No);
+        SetLineStyle(SolidLn,0,ThickWidth);
+        SetColor(IIF(showT,8,IIF(DScolorT=Black,Black,cmMinePath)));
+        DrawWLine(sx1,sy1,xb,yb,No);
+      end;
+      SetColor(IIF(showT,8,DScolorT));
+      Abs2Scr(px1,py1,sx1,sy1);
+      DrawMinePath:=Yes;
+    end;
   begin
     if {showT or} ((ltype<>LockS) and (ltype<>LockI)) then Exit;
     mdr:=mdraw;
@@ -451,6 +496,8 @@ procedure DrawPath;
         end;
       end;
       SetColor(IIF(showT,8,DScolorT));
+      if (ltype=LockS) and (px1<>-1) and DrawMinePath then
+      else
       if (px1<>-1) and (not NearBy(x+wx,y+wy,px1,py1)) then
       begin
         SetLineStyle(UserBitLn,$6666,NormWidth);
@@ -469,6 +516,22 @@ procedure DrawPath;
     SetWriteMode(NormalPut);
     if mdr then MouseOn;
     DSdrawn:=not DSdrawn;
+  end;
+
+{ Alt-M: cuenta la distancia entre minas desde la salida o desde la llegada. }
+procedure SwapMinePath;
+  var   k       : int;
+        drawn   : boolean;
+  begin
+    if ltype<>LockS then Exit;
+    k:=FindPassage(TTurn,lock and LockLo);
+    if k=0 then Exit;
+    drawn:=DSdrawn;
+    if drawn and not showT then DrawPath;
+    with TTurn^.data^.passage^[k] do fromend:=1-fromend;
+    if turn=today then DataChg:=Yes;
+    if showT then DrawMap(Yes);
+    if drawn then DrawPath;
   end;
 
 procedure DrawShipRange;
@@ -3794,6 +3857,7 @@ begin
                     CurMarkMask := (CurMarkMask+1) mod (LastMarkMask+1);
                     DrawMap(Yes);
                   end;
+{~m}    $3200   : SwapMinePath;
 {_e}    ord('E'): begin showE:=not showE; WriteShows; MouseMove; DrawMap(No) end;
 {_i}    ord('I'): begin showI:=not showI; WriteShows; MouseMove; DrawMap(No) end;
 {_m}    ord('M'): begin showM:=not showM; WriteShows; MouseMove; DrawMap(No) end;

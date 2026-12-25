@@ -34,6 +34,7 @@ const
         cmRoute : byte  = Magenta;
         cmTow   : byte  = Yellow;
         cmTrace : byte  = Magenta;
+        cmMinePath : byte = LightRed;   { tramo entre minas del ultimo trayecto }
         cmDist  : byte  = Brown;
         cMsg    : byte  = Cyan;
         cMsgHL1 : byte  = Yellow;
