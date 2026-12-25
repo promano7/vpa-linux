@@ -3,6 +3,7 @@ import unittest
 
 from vpagame import Game
 
+CONN = 8            # color de las conexiones entre planetas (cConn)
 PILL_SUP, PILL_MC = (596, 296), (596, 312)      # columna Pill: de la ficha
 
 
@@ -111,6 +112,38 @@ class PlanetSimulator(GameTest):
     def test_goes_on_after_the_colonists_die_out(self):
         s = self.simulate('k', '+', '+', colonists=10, Nstat=50, Cstat=50)
         self.assertEqual(s.text_at(496, 100), 'no Colonists')
+
+
+class Connections(GameTest):
+    """Ctrl-L: conexiones entre planetas a la distancia escrita."""
+
+    def play(self, *keys):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        g.planet(11, 2040, 2000)
+        g.planet(12, 2000, 2150)
+        return [len(s.lines(CONN)) for s in g.play(*keys)]
+
+    def test_distance_is_kept_when_the_map_is_redrawn(self):
+        n = self.play('ctrl+l', '1', '6', '0', 'Return', 'F', 'F')
+        self.assertEqual(n[5:], [3, 3, 3])
+
+    def test_l_hides_and_shows_them(self):
+        n = self.play('ctrl+l', '1', '6', '0', 'Return', 'L', 'F', 'L')
+        self.assertEqual(n[5:], [3, 0, 0, 3])
+
+    def test_zero_goes_back_to_the_usual_distance(self):
+        # la de siempre es la de warp 9 (81 al): solo une 10 y 11
+        n = self.play('ctrl+l', '1', '6', '0', 'Return', 'ctrl+l', '0', 'Return', 'F')
+        self.assertEqual(n[-2:], [1, 1])
+
+    def test_escape_changes_nothing(self):
+        n = self.play('ctrl+l', 'Escape', 'F')
+        self.assertEqual(n[-1], 0)
+
+    def test_enter_alone_repeats_the_last_distance(self):
+        n = self.play('ctrl+l', '1', '6', '0', 'Return', 'ctrl+l', 'Return', 'F')
+        self.assertEqual(n[-1], 3)
 
 
 if __name__ == '__main__':

@@ -73,6 +73,8 @@ Ctrl-D          - disapprove current planet/ship/base, i.e. deactivate it in
 Ctrl-N          - view and edit note attached to ship or planet (if selected)
 Ctrl-F10        - switch to resource statistics screen
 Ctrl-F11        - switch to fleet overview screen
+Ctrl-L          - planet connections at a given distance (warp 1-9 or
+                  light years); 0 goes back to the usual distance
 Ctrl-E          - display temporary territory overview on map (experimental)
 Shift-F11       - show "common mistakes" for ships (like low speed, insuff.
                   fuel, ...) or planets (taxes, ...)
