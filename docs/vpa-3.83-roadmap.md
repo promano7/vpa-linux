@@ -67,8 +67,10 @@ reales.** Sale como 3.71.1. Steffen reúne 3.68-3.70 en un commit.
 | Mejora | Conexiones entre planetas (3.71): se conserva la distancia escrita | hecho y rehecho: Ctrl-L enciende la capa L; con 0 se vuelve a la de siempre |
 | Mejora | Orbiter (3.68) | fuera |
 
-Falta: volver a dorar E15 (el texto del crecimiento de F6) y comprobar con una
-partida de PHost 4 que el campo Growth del registro 17 coincide con el mensaje.
+`make visual-test` (X11): 23 de 23, con E15 vuelta a dorar por el texto del
+crecimiento de F6. Falta comprobar con una partida de PHost 4 que tenga
+tormentas que el campo Growth del registro 17 coincide con el mensaje (la de
+referencia, turno 90, no trae ninguna).
 
 ### Bloque 2: 3.72 y 3.73
 
