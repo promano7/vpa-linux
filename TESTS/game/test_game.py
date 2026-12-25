@@ -245,5 +245,38 @@ class Alchemy(GameTest):
         self.assertEqual(self.forecast(b'NAL', True), (1, 2, 3, 101))
 
 
+class Bioscan(GameTest):
+    """Nativos de un planeta ajeno, del mensaje de HOST y de UTIL.DAT.
+
+    La 3.70 de DOS dejo de entender "No Native Life" y la 3.72 lo arreglo; el
+    port, que sale de la 3.67, siempre lo ha entendido.
+    """
+
+    def message(self, race, natives):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        g.xy[11] = (2010, 2000)
+        text = '\r'.join(['(-z0011)<<< BIO SCANNER REPORT >>>', '', 'Planet 11',
+                          'Planet ID# 11', race, '', '', 'Population', natives,
+                          'Climate = 40'])
+        g.messages.append([text[i:i + 40] for i in range(0, len(text), 40)])
+        g.play('alt+x')
+        return g.saved_natives()[11]
+
+    def test_natives_in_the_message(self):
+        self.assertEqual(self.message('Humanoid', '50000 natives'), (1, 500, 60))
+
+    def test_no_natives_in_the_message(self):
+        self.assertEqual(self.message('No Native Life', '0')[0], 0)
+
+    def test_natives_in_util_dat(self):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        g.xy[11] = (2010, 2000)
+        g.util_record(23, 11, 9, 20000, 0, 40)
+        g.play('alt+x')
+        self.assertEqual(g.saved_natives()[11], (9, 200, 60))
+
+
 if __name__ == '__main__':
     unittest.main()

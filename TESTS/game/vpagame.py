@@ -263,3 +263,17 @@ class Game:
                                           v[1:]))
             pos += size
         return turns
+
+    def saved_natives(self):
+        """{planeta: (raza nativa, clanes, clima)} del ultimo turno guardado;
+        -1 es que no se sabe."""
+        with open(os.path.join(self.game, 'VPA%d.DB' % self.race), 'rb') as f:
+            data = f.read()
+        pos = data.rindex(b'PLAN')
+        size, number = struct.unpack_from('<lh', data, pos + 4)
+        found = {}
+        for i in range(number):
+            r = data[pos + 10 + i * (size // number):][:size // number]
+            natives, nrace, climate = struct.unpack('<lhh', r[-10:-2])
+            found[struct.unpack_from('<h', r)[0]] = (nrace, natives, climate)
+        return found
