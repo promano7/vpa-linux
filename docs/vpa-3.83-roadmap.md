@@ -53,17 +53,22 @@ el bloque.
 
 ### Bloque 1: 3.68 a 3.71
 
-Steffen reúne 3.68-3.70 en un commit. La 3.68 sola únicamente traía Orbiter.
+**Programado el 2026-12-25; faltan las pruebas de la sección 5 con partidas
+reales.** Sale como 3.71.1. Steffen reúne 3.68-3.70 en un commit.
 
-| Tipo | Cambio | En el port |
+| Tipo | Cambio | Resultado |
 |---|---|---|
-| Fallo | Saqueo (3.71): al prever el saqueo se perdían los suministros que ya llevaba la nave, y las cuentas de dinero y suministros del planeta no cuadraban | **sí** (`BUILDING.PAS`, `RSup`) |
-| Fallo | Simulador de planetas F6 (3.70): el crecimiento dice «Clans» y muestra un porcentaje | **sí** (`PLANSIM.PAS`) |
-| Fallo | Simulador F6 (3.70): cambio de felicidad y bajas por saqueo truncados de otra forma | **?** contrastar con las fórmulas de PHost y HOST |
-| Fallo | Cuelgue después de clonar (3.70) | **no**: clonada una nave en una copia de la partida de referencia, sin fallo. El cambio es una línea; valorar con naves de Id mayor que 500 |
-| Mejora | Tormentas leídas de `UTIL.DAT`, registro 17 (3.71) | hoy solo se leen de los mensajes |
-| Mejora | Conexiones entre planetas (3.71): la distancia escrita se conserva al redibujar | hoy se dibuja una vez y se pierde |
-| Mejora | Orbiter (3.68): add-on en el que los planetas se mueven; `i` marca posiciones | decidir |
+| Fallo | Saqueo (3.71): se perdían los suministros que ya llevaba la nave y no cuadraban las cuentas del planeta | hecho y **rehecho**: con el arreglo original, sobre un planeta propio la nave cargaría dos veces lo que ya lleva |
+| Fallo | Simulador F6 (3.70): el crecimiento dice «Clans» y muestra un porcentaje | hecho; la misma división cerraba VPA (error 217) al seguir sin colonos |
+| Fallo | Simulador F6 (3.70): bajas por saqueo | hecho, también en la previsión: el 20 % se redondea hacia arriba en los dos hosts |
+| Fallo | Simulador F6 (3.70): cambio de felicidad truncado | **no**: `DoNextTurn` ya lo trunca, no cambia nada |
+| Fallo | Cuelgue después de clonar (3.70) | **no**: no se reproduce, y la línea que quita Steffen (`lock:=cloneID or LockS`) es correcta aquí con cualquier Id: `LockLo` llega a 2047 |
+| Mejora | Tormentas leídas de `UTIL.DAT`, registro 17 (3.71) | hecho, sin que una tormenta herede las posiciones de otra |
+| Mejora | Conexiones entre planetas (3.71): se conserva la distancia escrita | hecho y rehecho: Ctrl-L enciende la capa L; con 0 se vuelve a la de siempre |
+| Mejora | Orbiter (3.68) | fuera |
+
+Falta: volver a dorar E15 (el texto del crecimiento de F6) y comprobar con una
+partida de PHost 4 que el campo Growth del registro 17 coincide con el mensaje.
 
 ### Bloque 2: 3.72 y 3.73
 
@@ -82,7 +87,7 @@ Steffen reúne 3.68-3.70 en un commit. La 3.68 sola únicamente traía Orbiter.
 | Tipo | Cambio | En el port |
 |---|---|---|
 | Fallo | Memoria en la previsión de minas (Shift-F10) | ? |
-| Fallo | Colonos y felicidad tras saqueo o RGA después del movimiento | ? |
+| Fallo | Colonos y felicidad tras saqueo o RGA después del movimiento | ? Mirar también dos cosas que siguen así en 3.83a: `CalcMaxPop` calcula los nativos muertos con los colonos (`colo*0.2`), y tras un RGA la felicidad de los nativos sube 40 en PHost y no 30 |
 | Fallo | Common Mistakes: avisos falsos `S-LayMin` con los Crystals | ? |
 | Mejora | Simulación de minas rehecha; combustible al recoger minas | arrastra el orden del decaimiento en THost, pendiente de Alt-M |
 | Mejora | Niveles de experiencia en la flota (Ctrl-F11) y en misiones | |
@@ -121,17 +126,17 @@ interruptor Ctrl-U «Host NU» y el Alt-O de 3.83a.
 
 ## 5. Pruebas de cada bloque
 
-`make build` sin avisos nuevos, `make hhh-check` si cambia la ayuda,
+`make build` sin avisos nuevos, `make game-test` (partidas sintéticas, sin
+pantalla ni partida de referencia), `make hhh-check` si cambia la ayuda,
 `make visual-test` y una prueba propia de cada fallo que falle antes del arreglo.
 Después, partida real de Pablo y de Alexander antes de publicar.
 
 ## 6. Notas técnicas
 
 - **`VerNum`** (`VPADATA.PAS`, hoy 367) se guarda en `VPA*.DB`. Al cambiarlo, el
-  primer arranque vuelve a leer los mensajes del turno. Se decide al cerrar el
-  bloque 1, comprobándolo con una partida ya empezada.
-- **Licencia:** añadir a Steffen Frey y la MPL 2.0 en `LICENSE.md` con el primer
-  cambio suyo que entre.
+  primer arranque vuelve a leer los mensajes del turno. En el bloque 1 se queda
+  en 367: no cambia nada de lo que se guarda.
+- **Licencia:** Steffen Frey y la MPL 2.0 de sus cambios constan en `LICENSE.md`.
 
 ## 7. Decisiones de Pablo
 
@@ -139,3 +144,7 @@ Después, partida real de Pablo y de Alexander antes de publicar.
 |---|---|
 | 2026-12-25 | Se incorpora lo clásico de 3.68-3.83a en rama aparte, por bloques, con fusión y publicación al acabar cada uno. planets.nu queda fuera |
 | 2026-12-25 | La numeración deja de estar atada a 3.67.x y sigue la versión de DOS incorporada (p. ej. 3.68.1) |
+| 2026-12-25 | Las tormentas de iones se leen también de `UTIL.DAT` |
+| 2026-12-25 | La distancia escrita para ver las conexiones se conserva en el mapa |
+| 2026-12-25 | Orbiter, add-on de HOST, queda fuera |
+| 2026-12-25 | La 3.67.8 se publica antes que el bloque 1, que será la 3.71.1 |
