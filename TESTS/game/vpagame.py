@@ -101,13 +101,13 @@ class Game:
         p.update(kw)
         self.planets.append(p)
 
-    def ship(self, sid, x, y, credits=0, **kw):
+    def ship(self, sid, x, y, credits=0, intercept=0, **kw):
         s = dict.fromkeys(SHIP, 0)
         s.update(id=sid, owner=self.race, fcode=b'xyz', x=x, y=y, engine=9,
                  hull=1, beam=1, beams=2, tube=1, crew=100, fuel=100,
                  name=('SHIP %d' % sid).ljust(20).encode())
         s.update(kw)
-        s['credits'] = credits
+        s['credits'], s['intercept'] = credits, intercept
         self.ships.append(s)
 
     def util_record(self, rtype, *words):
@@ -160,8 +160,8 @@ class Game:
             struct.pack(PLANET_FMT, *[p[k] for k in PLANET[:20]],
                         *[p[k] for k in PLANET[20:]]) for p in self.planets)
         ships = struct.pack('<h', len(self.ships)) + b''.join(
-            struct.pack(SHIP_FMT, *[s[k] for k in SHIP]) + bytes(30)
-            + struct.pack('<h', s['credits']) for s in self.ships)
+            struct.pack(SHIP_FMT, *[s[k] for k in SHIP]) + bytes(28)
+            + struct.pack('<2h', s['intercept'], s['credits']) for s in self.ships)
         empty = struct.pack('<h', 0) + bytes(10)
         for ext in ('DAT', 'DIS'):
             put('PDATA%d.%s' % (r, ext), pdata + bytes(10))

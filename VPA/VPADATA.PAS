@@ -664,6 +664,9 @@ const
         { Una tormenta de iones esconde los campos de minas a los que tapa el
           centro, si es mayor que ellos (IonStormsHideMines de PHost) }
         StormsHideMines : boolean = Yes;
+        { RunHost ya ha hecho lo que el host hace antes de mover: las naves ya
+          llevan lo que cargan del planeta y no hay que contarlo otra vez }
+        HostRun         : boolean = No;
         StructureDecay  : int = 1;
         MineHitOdds     : int = 1;
         WebMineHitOdds  : int = 5;
@@ -1069,6 +1072,7 @@ function  CalcFuel (h:sptr) : long;
 function  ETA (h:sptr) : int;}
 function StdTowPtr(h: SRec): sptr;
 function StdTowPtrID(id: int): sptr;
+function  GatherBuild (const sh:SRec; p:pptr) : int;
 procedure CalcMove (var sh:SRec; tow_sh:sptr; limit_fuel:boolean);
 procedure CalcMovement (h,tow_h:sptr; var burn,time:int);
 procedure SetShipMass (var h:SRec);
@@ -2749,6 +2753,46 @@ BEGIN
   TimDist := Value;
 END;
 
+{ Misiones extendidas de PHost que cargan minerales del planeta: 24, para hacer
+  torpedos, y 32, para hacer cazas. Devuelve para cuantos cargara la nave.
+  - Intercept es el maximo; 0, todos los que se pueda.
+  - El planeta tiene que ser amigo: del mismo dueno o con el mismo friendly code.
+  - Torpedos: todo sale del planeta, tambien el dinero, y lo que ya lleva la
+    nave no cuenta. Tienen que caber los torpedos, no los minerales.
+  - Cazas: tienen que caber los minerales. Despues la nave hace cazas con todo
+    lo que lleve, asi que pueden salir mas de los que pide Intercept. }
+function GatherBuild (const sh:SRec; p:pptr) : int;
+  var   n,room  : long;
+        cost    : TFullPrice;
+  begin
+    GatherBuild:=0;
+    with sh do
+    begin
+      if (p=nil) or (fuel<1) or (hull<1) then Exit;
+      if (p^.owner<>owner) and (p^.fcode<>fcode) then Exit;
+      room:=long(Hulls[hull].cargo)-T-D-M-Sup-colonists-TFnum;
+      if (mission=ExtMissionsStartAt+4) and (launchers>0) then
+      begin
+        n:=MinL(MinL(p^.T,p^.D),p^.M);
+        n:=MinL(n,room);
+        if Torps[Tl].cost>0 then n:=MinL(n,p^.funds div Torps[Tl].cost);
+      end
+      else if (mission=ExtMissionsStartAt+12) and (bays>0) and
+              (Race[owner] in [9..11]) then
+      begin
+        GetShipFighterCost(owner,cost);
+        if cost.Tri+cost.Mol+cost.Supplies<1 then Exit;
+        n:=room div (cost.Tri+cost.Mol+cost.Supplies);
+        if cost.Tri>0 then n:=MinL(n,p^.T div cost.Tri);
+        if cost.Mol>0 then n:=MinL(n,p^.M div cost.Mol);
+        if cost.Supplies>0 then n:=MinL(n,p^.supplies div cost.Supplies);
+      end
+      else Exit;
+      if intr_ship>0 then n:=MinL(n,intr_ship);
+      if n>0 then GatherBuild:=n;
+    end;
+  end;
+
 PROCEDURE CalcMove (var sh:SRec; tow_sh:sptr; limit_fuel:boolean);
   VAR   _fuel,_mass,_pmass      : long;
         _mass_save              : long;
@@ -2769,7 +2813,16 @@ PROCEDURE CalcMove (var sh:SRec; tow_sh:sptr; limit_fuel:boolean);
     var
       mkt,k : long;
       _damage : int;
+      gath  : long;             { unidades para las que carga minerales }
+      cost  : TFullPrice;
     begin
+      gath:=0;
+      if (p^.mission=ExtMissionsStartAt+4) or (p^.mission=ExtMissionsStartAt+12) then
+      begin
+        k:=0;
+        if not HostRun then k:=PSearchXY(p^.x,p^.y);
+        if k<>0 then gath:=GatherBuild(p^,TTurn^.data^.planet[k]);
+      end;
       with p^ do
       begin
       {Ship cannot Alchemy and Rafinery at once}
@@ -2812,6 +2865,19 @@ PROCEDURE CalcMove (var sh:SRec; tow_sh:sptr; limit_fuel:boolean);
           mkt := Min(mkt,Sup div 5);
           _mass := _mass - mkt * 9; { - 10 + 1 }
         end;
+      end;
+      { misiones 24 y 32: lo que se carga del planeta tambien pesa }
+      if (gath>0) and (mission=ExtMissionsStartAt+4) then
+        _mass := _mass + gath;
+      if (mission=ExtMissionsStartAt+12) and (bays>0) and (fuel>0) and
+         (Race[owner] in [9..11]) then begin
+        GetShipFighterCost(owner,cost);
+        k := cost.Tri+cost.Mol+cost.Supplies;
+        mkt := 10000;
+        if cost.Tri>0 then mkt := MinL(mkt,(T+gath*cost.Tri) div cost.Tri);
+        if cost.Mol>0 then mkt := MinL(mkt,(M+gath*cost.Mol) div cost.Mol);
+        if cost.Supplies>0 then mkt := MinL(mkt,(Sup+gath*cost.Supplies) div cost.Supplies);
+        if k>0 then _mass := _mass + gath*k - mkt*(k-1);
       end;
       { 'mkt' and mission 20 }
       if ((fcode='mkt')or(mission=ExtMissionsStartAt) )and(launchers>0) then

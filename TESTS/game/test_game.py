@@ -400,5 +400,90 @@ class HiddenMines(GameTest):
         self.assertEqual(self.marks(43, field=(2030, 2100, 900)), [[2060, 2000]])
 
 
+class GatherBuild(GameTest):
+    """Misiones extendidas de PHost que cargan minerales del planeta y hacen
+    torpedos (24) o cazas (32). El argumento Intercept es el maximo; 0, todos."""
+
+    def orbit(self, planet={}, **ship):
+        """Linea F (planeta y sus naves) y municion que tendra la nave."""
+        g = self.game(race=9)
+        p = dict(T=100, D=50, M=80, supplies=60, funds=200)
+        p.update(planet)
+        g.planet(10, 2000, 2000, **p)
+        g.phost()
+        g.ship(20, 2000, 2000, **ship)
+        s = g.play('F', 'Return', '1', 'Tab')[4]
+        v = dict(f.split(': ') for f in s.text_at(5, 5).split(' | '))
+        v['ammo'] = s.text_at(440, 320)     # columna F'cast de la nave
+        return v
+
+    def left(self, v, keys):
+        return [int(v.get(k, 0)) for k in keys.split()]
+
+    def torps(self, **kw):
+        planet = kw.pop('planet', {})
+        v = self.orbit(planet, mission=24, tube=1, tubes=2, **kw)
+        return self.left(v, 'T D M $ ammo')
+
+    def fighters(self, **kw):
+        planet = kw.pop('planet', {})
+        v = self.orbit(planet, mission=32, tube=0, bays=3, **kw)
+        return self.left(v, 'T M S ammo')
+
+    def test_torpedoes_with_all_there_is(self):
+        # el que manda es el duranio: 50
+        self.assertEqual(self.torps(), [50, 0, 30, 150, 50])
+
+    def test_torpedoes_up_to_the_maximum(self):
+        self.assertEqual(self.torps(intercept=5), [95, 45, 75, 195, 5])
+
+    def test_torpedoes_are_limited_by_the_money_of_the_planet(self):
+        # los 500 mc de la nave no cuentan, pero siguen en ella
+        self.assertEqual(self.torps(planet={'funds': 7}, credits=500), [93, 43, 73, 500, 7])
+
+    def test_torpedoes_are_limited_by_the_cargo_room(self):
+        # caben 200 kt y lleva 190 torpedos
+        self.assertEqual(self.torps(torps=190), [90, 40, 70, 190, 200])
+
+    def test_no_torpedoes_without_fuel(self):
+        self.assertEqual(self.torps(fuel=0), [100, 50, 80, 200, 0])
+
+    def test_fighters_with_all_there_is(self):
+        # 60 suministros dan para 12: 36 T y 24 M
+        self.assertEqual(self.fighters(), [64, 56, 0, 12])
+
+    def test_fighters_up_to_the_maximum(self):
+        self.assertEqual(self.fighters(intercept=5), [85, 70, 35, 5])
+
+    def test_fighters_also_from_the_minerals_on_board(self):
+        # el maximo es de lo que se carga: 5 del planeta y 2 de la bodega
+        self.assertEqual(self.fighters(intercept=5, T=6, supplies=10, M=4), [85, 70, 35, 7])
+
+    def test_mission_32_does_not_make_torpedoes(self):
+        v = self.orbit(mission=32, tube=1, tubes=2, T=20, D=20, M=20, credits=99)
+        self.assertEqual(self.left(v, 'T D M ammo'), [120, 70, 100, 0])
+
+    def burn(self, **ship):
+        """Combustible que gastara en volar 80 al, de la ficha de la nave."""
+        g = self.game(race=9)
+        g.planet(10, 2000, 2000, T=100, D=50, M=80, supplies=60, funds=200)
+        g.phost()
+        g.ship(20, 2000, 2000, warp=9, wy=80, **ship)
+        text = g.play('Return', '1')[2].text_at(496, 152)
+        return int(text.split()[1])
+
+    def test_fuel_counts_what_is_made(self):
+        tubes, bays = dict(tube=1, tubes=2), dict(tube=0, bays=3)
+        self.assertEqual(self.burn(mission=24, **tubes), self.burn(torps=50, **tubes))
+        self.assertGreater(self.burn(torps=50, **tubes), self.burn(**tubes))
+        self.assertEqual(self.burn(mission=32, **bays), self.burn(torps=12, **bays))
+        # carga para 1 y hace 10: quedan 63 T y 42 M
+        self.assertEqual(self.burn(mission=32, intercept=1, T=90, M=60, supplies=45, **bays),
+                         self.burn(T=63, M=42, torps=10, **bays))
+
+    def test_nothing_from_a_foreign_planet(self):
+        self.assertEqual(self.fighters(planet={'owner': 5}), [100, 80, 60, 0])
+
+
 if __name__ == '__main__':
     unittest.main()

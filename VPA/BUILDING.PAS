@@ -1631,7 +1631,7 @@ begin
        end;
 
     {3. Building fighters by ships
-    NO 'lfm' actions and mission 32 actions}
+    also 'lfm' and mission 32, which load minerals from the planet}
    for i:=1 to NUM_SHIPS do
      if (TempShips[i]<>nil) then
          with TempShips[i]^ do 
@@ -1641,6 +1641,16 @@ begin
 							HullFound_ := true else HullFound_ := false;
              if ((Race[owner] in [9..11]) and (bays>0) and (fuel>0)) or HullFound_ then begin
 								GetShipFighterCost(owner,cost);
+								if (mission=ExtMissionsStartAt+12) and (lplan <> nil) and
+								(x = TTurn^.data^.xyplan[number,1]) and (y = TTurn^.data^.xyplan[number,2]) then begin
+									mkt := GatherBuild(TempShips[i]^,lplan);
+									dec(lplan^.T  ,long(mkt)*cost.Tri);
+									dec(lplan^.M  ,long(mkt)*cost.Mol);
+									dec(lplan^.supplies,long(mkt)*cost.Supplies);
+									inc(T  ,mkt*cost.Tri);
+									inc(M  ,mkt*cost.Mol);
+									inc(Sup,mkt*cost.Supplies);
+								end else
 								if (fcode = 'lfm') and (lplan <> nil) and 
 								(x = TTurn^.data^.xyplan[number,1]) and (y = TTurn^.data^.xyplan[number,2]) then begin
 									mkt := 0;
@@ -1658,7 +1668,8 @@ begin
 								{FIXME lfm actions try to get 325-Minerals from planet}
 								end;
 							 mkt:=0;
-							 if ((mission=9) and (Race[owner] in [9,11])) or (fcode = 'lfm') or HullFound_ then begin
+							 if ((mission=9) and (Race[owner] in [9,11])) or (fcode = 'lfm') or
+							    (mission=ExtMissionsStartAt+12) or HullFound_ then begin
 								 {handle ShipFighterCost, uses Standard 3-2-5}
 									if (cost.tri<>0) and (cost.Mol<>0) then mkt := Min(T div cost.Tri,M div cost.Mol);
 									if (cost.Supplies<>0) then mkt := Min(mkt,Sup div cost.Supplies);
@@ -2104,8 +2115,24 @@ end;
             end;
        end;
 
-  { 7aa. torpedo building using 'mkt' code + Ext. Mis. =20
-  NO mission 24 actions  }
+  { Mision 24: torpedos con minerales y dinero del planeta }
+  if (lplan <> nil) then
+   for i:=1 to NUM_SHIPS do
+     if (TempShips[i]<>nil) and (GoodShips^[i]) then
+       with TempShips[i]^ do
+         if (mission=ExtMissionsStartAt+4) and
+            (x = TTurn^.data^.xyplan[number,1]) and
+            (y = TTurn^.data^.xyplan[number,2]) then
+         begin
+           mkt := GatherBuild(TempShips[i]^,lplan);
+           dec(lplan^.T,mkt);
+           dec(lplan^.D,mkt);
+           dec(lplan^.M,mkt);
+           dec(lplan^.funds,long(mkt)*Torps[Tl].cost);
+           inc(TFnum,mkt);
+         end;
+
+  { 7aa. torpedo building using 'mkt' code + Ext. Mis. =20 }
    for i:=1 to NUM_SHIPS do
      if (TempShips[i]<>nil) then
        begin
@@ -2168,7 +2195,9 @@ end;
        begin
          with TempShips[i]^ do
             if GoodShips^[i] then
+              HostRun := Yes;
               CalcMove(TempShips[i]^,_StdTowPtr(TempShips[i]^),Yes);       {Quapla BUG}
+              HostRun := No;
        end;
 
    {7a. TOW using TowedBy}
