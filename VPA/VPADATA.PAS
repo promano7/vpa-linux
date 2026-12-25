@@ -651,6 +651,9 @@ const
         WebHitDamageFor100KT  : int = 10;
         MineDecayRate   : int = 5;
         WebMineDecayRate: int = 5;
+        { Una tormenta de iones esconde los campos de minas a los que tapa el
+          centro, si es mayor que ellos (IonStormsHideMines de PHost) }
+        StormsHideMines : boolean = Yes;
         StructureDecay  : int = 1;
         MineHitOdds     : int = 1;
         WebMineHitOdds  : int = 5;

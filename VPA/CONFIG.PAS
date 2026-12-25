@@ -409,6 +409,8 @@ function ReadConfigFile (fnm:str79; sec:cfgSec) : boolean;
       escalares con Value/YesNo. Las claves EMod* (experiencia, Fase F) se
       capturan por nivel con GetEMod. }
     begin
+      { No es de combate, pero le vale el mismo mecanismo }
+      if      s1='IONSTORMSHIDEMINES'    then StormsHideMines:=YesNo else
       with CombatCfg do
       if      s1='BEAMHITODDS'           then GetArray(BeamHitOdds)
       else if s1='BEAMHITBONUS'          then GetArray(BeamHitBonus)

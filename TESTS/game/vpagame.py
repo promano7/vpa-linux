@@ -84,6 +84,7 @@ class Game:
         os.mkdir(self.game)
         self.xy = {}
         self.planets, self.ships, self.util, self.messages = [], [], [], []
+        self.pconfig = {}
         self.ini = {'ScreenSaverTime': '0', 'NumericFuelGauge': 'On'}
 
     def close(self):
@@ -187,6 +188,9 @@ class Game:
         for name in ('VPA.HLP', 'VPA.MSG', 'DISTTABL.DAT', 'LITT_VPA.CHR'):
             shutil.copy(os.path.join(ROOT, name), self.dir)
         put('RESOURCE.PLN', bytes(700000), self.dir)
+        if self.pconfig:
+            put('PCONFIG.SRC', ('% phost\n' + ''.join(
+                '%s = %s\n' % kv for kv in self.pconfig.items())).encode())
         put('VPA.INI', ''.join('%s = %s\n' % kv for kv in self.ini.items()).encode(),
             self.dir)
 
@@ -263,6 +267,35 @@ class Game:
                                           v[1:]))
             pos += size
         return turns
+
+    def message(self, *lines):
+        """Mensaje recibido, con sus lineas separadas como las manda PHost."""
+        text = '\r'.join(lines)
+        self.messages.append([text[i:i + 40] for i in range(0, len(text), 40)])
+
+    def saved_blocks(self, tag):
+        """{turno: [registro, ...]} de los bloques de ese tipo de VPAn.DB, con
+        cada registro como una lista de enteros de 16 bits."""
+        with open(os.path.join(self.game, 'VPA%d.DB' % self.race), 'rb') as f:
+            data = f.read()
+        turns, pos, turn = {}, 15, None
+        while pos + 10 <= len(data):
+            t, size, number = struct.unpack_from('<4slh', data, pos)
+            pos += 10
+            if t == b'TURN':
+                turn, size = number, 18 + 88
+                turns[turn] = []
+            elif t == tag and number:
+                step = size // number
+                turns[turn] = [list(struct.unpack_from('<%dh' % (step // 2), data,
+                                                       pos + i * step))
+                               for i in range(number)]
+            pos += size
+        return turns
+
+    def saved_mines(self):
+        """{turno: Ids de los campos de minas guardados}."""
+        return {t: [r[0] for r in v] for t, v in self.saved_blocks(b'MINE').items()}
 
     def saved_natives(self):
         """{planeta: (raza nativa, clanes, clima)} del ultimo turno guardado;

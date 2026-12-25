@@ -256,10 +256,9 @@ class Bioscan(GameTest):
         g = self.game()
         g.planet(10, 2000, 2000)
         g.xy[11] = (2010, 2000)
-        text = '\r'.join(['(-z0011)<<< BIO SCANNER REPORT >>>', '', 'Planet 11',
-                          'Planet ID# 11', race, '', '', 'Population', natives,
-                          'Climate = 40'])
-        g.messages.append([text[i:i + 40] for i in range(0, len(text), 40)])
+        g.message('(-z0011)<<< BIO SCANNER REPORT >>>', '', 'Planet 11',
+                  'Planet ID# 11', race, '', '', 'Population', natives,
+                  'Climate = 40')
         g.play('alt+x')
         return g.saved_natives()[11]
 
@@ -276,6 +275,42 @@ class Bioscan(GameTest):
         g.util_record(23, 11, 9, 20000, 0, 40)
         g.play('alt+x')
         self.assertEqual(g.saved_natives()[11], (9, 200, 60))
+
+
+class MinesUnderAStorm(GameTest):
+    """IonStormsHideMines: nadie ve un campo si una tormenta mayor que el le
+    tapa el centro. Que el host no informe de el no quiere decir que ya no este."""
+
+    def mines_left(self, storm=None, **pconfig):
+        g = self.game(race=3)
+        g.pconfig = pconfig
+        g.planet(10, 2000, 2000)
+        g.ship(20, 2000, 2000, mission=2)
+        g.phost()
+        g.util_record(0, 7, 2100, 2000, 9, 900, 0, 0, 0, 2)     # radio 30
+        g.play('alt+x')
+        g.next_turn()
+        g.phost()
+        if storm:
+            x, y, radius = storm
+            g.util_record(17, 4, x, y, 90, 45, 4, radius, 2, 1)
+        g.play('alt+x')
+        return g.saved_mines()[11]
+
+    def test_a_swept_field_is_forgotten(self):
+        self.assertEqual(self.mines_left(), [])
+
+    def test_a_field_hidden_by_a_storm_is_kept(self):
+        self.assertEqual(self.mines_left((2090, 2000, 80)), [7])
+
+    def test_a_storm_that_misses_the_centre_hides_nothing(self):
+        self.assertEqual(self.mines_left((2190, 2000, 80)), [])
+
+    def test_a_storm_smaller_than_the_field_hides_nothing(self):
+        self.assertEqual(self.mines_left((2100, 2000, 20)), [])
+
+    def test_the_host_may_not_hide_them(self):
+        self.assertEqual(self.mines_left((2090, 2000, 80), IonStormsHideMines='No'), [])
 
 
 if __name__ == '__main__':

@@ -298,6 +298,20 @@ function MayBeThatShip (var h0,h:SRec; id:int) : boolean;
     if not maybe then EraseBoundMarkers(id);
   end;
 
+{ Tapa alguna tormenta este campo? El host no informa de el a nadie, asi que no
+  haber recibido nada no significa que ya no este. }
+function HiddenByStorm (const m:MRec) : boolean;
+  var   i       : int;
+  begin
+    HiddenByStorm:=No;
+    if not StormsHideMines then Exit;
+    for i:=1 to 50 do
+      with TEnd^.data^ do
+      if (ion[i]<>nil) and (long(ion[i]^.radius)*ion[i]^.radius>m.units) and
+         (Distance2Wrap(ion[i]^.x,ion[i]^.y,m.x,m.y)<=long(ion[i]^.radius)*ion[i]^.radius) then
+        begin HiddenByStorm:=Yes; Exit end;
+  end;
+
 procedure BackTrack (h0:sptr; var h:SRec; id:int; KeepWP:boolean);
   var xx,yy,xx0,yy0,p : int;
   hyp   : boolean;
@@ -1201,7 +1215,8 @@ procedure ReadData;
       if NewTurn then
       begin
         for k:=1 to 500 do  { check old mines }
-          if (mines[k]<>nil) and (mines[k]^.when<>today) then
+          if (mines[k]<>nil) and (mines[k]^.when<>today) and
+             not HiddenByStorm(mines[k]^) then
             for i:=1 to 999 do
               with ship[i]^ do
               if (ship[i]<>nil) and (when=today) and
