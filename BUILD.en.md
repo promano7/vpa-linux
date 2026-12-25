@@ -152,7 +152,7 @@ With no arguments, the program prints the banner and usage help and exits — th
 way to check the binary starts:
 ```
 $ ./build/VPA
--= VGA Planets Assistant 3.67.7  (c) 1993-98 Alex V. Ivlev, 2002-14 VPA Team  (c) 2026 VPA-Linux Pablo Romano =-
+-= VGA Planets Assistant 3.67.8  (c) 1993-98 Alex V. Ivlev, 2002-14 VPA Team  (c) 2026 VPA-Linux Pablo Romano =-
 Use: VPA race [dir] ...
 ```
 
@@ -256,7 +256,7 @@ the release naming, `vpa-linux-<version>-<arch>.tar.gz`, reading the version fro
 sudo pacman -S debootstrap debian-archive-keyring
 sudo pacman -S qemu-user-static qemu-user-static-binfmt      # arm64 only
 
-sudo tools/vpa-chroot-bookworm-amd64.sh                       # main -> ./vpa-linux-3.67.7-x86_64.tar.gz
+sudo tools/vpa-chroot-bookworm-amd64.sh                       # main -> ./vpa-linux-3.67.8-x86_64.tar.gz
 sudo tools/vpa-chroot-bookworm-arm64.sh build feature/wayland # another branch, tag or commit
 tools/vpa-chroot-bookworm-amd64.sh help                       # the other commands and variables (in Spanish)
 ```

@@ -1165,7 +1165,7 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
   as if it were our planet (the host gave a yellow alert for the ship)
   and threw away the PHost report with the real owner
 
-2026-12-20  		VPA-Linux 3.67.8 (Pablo Romano) - in development
+2026-12-25  		VPA-Linux 3.67.8 (Pablo Romano) - friendly code help (F12)
 + F12 on the map shows the special friendly codes, in three new help
   pages (English and Russian): ship codes in two pages, planet and
   starbase codes with the general rules (case, matching, battle order of
