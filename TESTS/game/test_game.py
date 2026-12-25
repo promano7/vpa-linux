@@ -534,5 +534,96 @@ class Starbases(GameTest):
         self.assertEqual(self.planet_after((19, 20, 9, 11, 3)), (0, 0))
 
 
+class Experience(GameTest):
+    """Experiencia que ganara la nave este turno, en su ficha: Ship 20 (L2+47)."""
+
+    def title(self, level=2, planet={}, others=(), race=3, **ship):
+        g = self.game(race=race)
+        g.pconfig = {'NumExperienceLevels': 4}
+        g.pconfig.update(self.pconfig)
+        p = dict(supplies=100)
+        p.update(planet)
+        g.planet(10, 2000, 2000, **p)
+        g.phost()
+        g.ship(20, 2000, 2000, **ship)
+        for sid, x, y, kw in others:
+            g.ship(sid, x, y, **kw)
+        if level is not None:       # registro 49, puntuacion 1
+            g.util_record(49, *[0x2020] * 25, 1, 4, 20, level)
+        return g.play('Return', '1')[2].text_at(496, 72)
+
+    def setUp(self):
+        self.pconfig = {}
+
+    def gain(self, **kw):
+        text = self.title(**kw)
+        self.assertRegex(text, r'^Ship 20 \(L2\+\d+\)$')
+        return int(text[12:-1])
+
+    def test_games_without_experience_show_nothing(self):
+        self.assertEqual(self.title(level=None), 'Ship 20')
+
+    def test_every_turn(self):
+        self.assertEqual(self.gain(), 15)
+
+    def test_values_come_from_pconfig(self):
+        self.pconfig = {'EPShipAging': 20, 'EPShipMovement100LY': 100}
+        self.assertEqual(self.gain(warp=9, wy=80), 20 + 80)
+
+    def test_movement(self):
+        self.assertEqual(self.gain(warp=9, wy=80), 15 + 32)
+
+    def test_movement_ends_when_the_fuel_does(self):
+        self.assertEqual(self.gain(warp=9, wy=80, fuel=0), 15)
+
+    def test_gravitonic_ships_get_half(self):
+        self.assertEqual(self.gain(warp=9, wy=160, hull=44), 15 + 32)
+
+    def test_towed_ships_get_nothing_for_moving(self):
+        tower = (21, 2000, 2000, dict(mission=7, tow=20, warp=9, wy=80))
+        self.assertEqual(self.gain(warp=9, wy=80, others=[tower]), 15)
+
+    def test_hyperjump(self):
+        self.assertEqual(self.gain(warp=9, wy=350, hull=51, fcode=b'HYP'), 15 + 30)
+
+    def test_chunnel(self):
+        target = (21, 2000, 2150, dict(hull=56))
+        self.assertEqual(self.gain(hull=56, fcode=b'021', others=[target]), 15 + 30)
+        near = (21, 2000, 2050, dict(hull=56))
+        self.assertEqual(self.gain(hull=56, fcode=b'021', others=[near]), 15)
+
+    def test_alchemy(self):
+        self.assertEqual(self.gain(hull=105, supplies=200, T=0), 15 + 3)
+        self.assertEqual(self.gain(hull=105, supplies=200, fcode=b'NAL'), 15)
+
+    def test_training(self):
+        # casco de 100 tripulantes: 70*25/11, y 70*(25+raiz(8*75))/11
+        self.assertEqual(self.gain(mission=38, intercept=25), 15 + 159)
+        self.assertEqual(self.gain(mission=38, intercept=100), 15 + 314)
+        self.assertEqual(self.gain(mission=38, intercept=500), 15 + 314)
+        self.assertEqual(self.gain(mission=38, intercept=25, planet={'owner': 5}), 15)
+
+    def test_training_ships_do_not_move(self):
+        self.assertEqual(self.gain(mission=38, intercept=25, warp=9, wy=80), 15 + 159)
+
+    def test_building_torpedoes(self):
+        self.pconfig = {'EPShipBuild1000TorpUnits': 500}
+        ship = dict(tube=5, tubes=2, T=20, D=20, M=20, credits=500)
+        self.assertEqual(self.gain(mission=20, **ship), 15 + 250)
+        self.assertEqual(self.gain(fcode=b'mkt', **ship), 15 + 250)
+        self.assertEqual(self.gain(**ship), 15)
+        self.assertEqual(self.gain(mission=24, tube=5, tubes=2,
+                                   planet=dict(T=20, D=20, M=20, funds=500)), 15 + 250)
+
+    def test_building_fighters(self):
+        # 10 con lo que lleva; con la mision 32, 5 mas del planeta
+        self.pconfig = {'EPShipBuild10Fighters': 10}
+        ship = dict(tube=0, bays=2, T=30, M=20, supplies=50)
+        planet = dict(T=15, M=10, supplies=25)
+        self.assertEqual(self.gain(race=9, mission=9, planet=planet, **ship), 15 + 10)
+        self.assertEqual(self.gain(race=9, mission=32, planet=planet, **ship), 15 + 15)
+        self.assertEqual(self.gain(race=3, mission=32, planet=planet, **ship), 15)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -2054,6 +2054,93 @@ procedure SayMission (h:sptr; number:int);
     end;
   end;
 
+{ Puntos de experiencia que PHost dara a esta nave al acabar el turno, segun
+  https://www.phost.de/phost4doc/exp.html. No se cuentan los de combate ni los
+  de tormentas, que no se saben de antemano, ni el multiplicador de las naves
+  Academy: VPA no sabe cuales lo son. }
+function ExpGain (h:sptr) : int;
+  var   gain    : long;
+        sh      : SRec;
+        p       : pptr;
+        k       : int;
+        n,pts   : double;
+        kt      : long;
+        cost    : TFullPrice;
+        t1      : sptr;
+  begin
+    gain:=EPShipAging;
+    k:=PSearchXY(h^.x,h^.y);
+    if k<>0 then p:=TTurn^.data^.planet[k] else p:=nil;
+    with h^ do
+    begin
+      if mission=ExtMissionsStartAt+18 then        { Training: la nave no se mueve }
+      begin
+        if (p<>nil) and (p^.when=turn) and (intr_ship>0) and
+           ((p^.owner=owner) or (p^.fcode=fcode)) then
+        begin
+          n:=Max(Min(Min(intr_ship,p^.supplies),10000),0);
+          if n<=25 then pts:=n else pts:=25+Sqrt(8*(n-25));
+          inc(gain,Trunc(EPTrainingScale[owner]*pts/(Sqrt(Hulls[hull].crew)+1)));
+        end;
+      end
+      else if UnderTow(ship_id)=0 then
+      begin
+        if (warp>0) and (wx or wy<>0) then
+        begin
+          sh:=h^;
+          CalcMove(sh,StdTowPtr(sh),Yes);
+          if (fcode='HYP') and (sh.fcode<>fcode) then inc(gain,EPShipHyperjump)
+          else begin
+            n:=Sqrt(Distance2(x,y,sh.x,sh.y));
+            if IsShipFunc(h^,hfGravitonic) then n:=n/2;
+            inc(gain,Trunc(n*EPShipMovement100LY/100));
+          end;
+        end
+        else if PHOST and Chunnel and IsShipFunc(h^,hfChunneling) and
+                (fuel>=50) and (damage<DamageLevelForChunnelFail) then
+        begin
+          k:=Value(fcode);
+          if (k>=1) and (k<=NUM_SHIPS) then
+          begin
+            t1:=TTurn^.data^.ship[k];
+            if t1<>nil then
+              if (t1^.when=turn) and (t1^.warp=0) and (t1^.fuel>0) and
+                 ((t1^.owner=owner) or AllowAlliedChunneling) and
+                 IsShipFunc(t1^,hfChunneling) and (UnderTow(k)=0) and
+                 (Distance2(x,y,t1^.x,t1^.y)>=long(MinimumChunnelDistance)*MinimumChunnelDistance) then
+                inc(gain,EPShipChunnel);
+          end;
+        end;
+      end;
+
+      if IsShipFunc(h^,hfAlchemy) and Alchemy and (fcode<>'NAL') then
+        inc(gain,long(Sup div 3)*EPShipAlchemy100KT div 100);
+
+      if (launchers>0) and (fuel>0) then
+      begin
+        kt:=0;
+        if (fcode='mkt') or (mission=ExtMissionsStartAt) then
+          kt:=MinL(MinL(MinL(T,D),M),credits div Max(Torps[Tl].cost,1))
+        else if mission=ExtMissionsStartAt+4 then kt:=GatherBuild(h^,p);
+        inc(gain,Trunc(1.0*kt*Tl*Tl*EPShipBuild1000TorpUnits[owner]/1000));
+      end;
+      if (bays>0) and (fuel>0) and (Race[owner] in [9..11]) and
+         (((mission=9) and (Race[owner]<>10)) or (fcode='lfm') or
+          (mission=ExtMissionsStartAt+12)) then
+      begin
+        GetShipFighterCost(owner,cost);
+        k:=0;
+        if mission=ExtMissionsStartAt+12 then k:=GatherBuild(h^,p);
+        kt:=10000;
+        if cost.Tri>0 then kt:=MinL(kt,T div cost.Tri+k);
+        if cost.Mol>0 then kt:=MinL(kt,M div cost.Mol+k);
+        if cost.Supplies>0 then kt:=MinL(kt,Sup div cost.Supplies+k);
+        inc(gain,Trunc(1.0*kt*EPShipBuild10Fighters[owner]/10));
+      end;
+    end;
+    ExpGain:=MinL(gain,30000);
+  end;
+
 procedure ShipInfo;
   var   s       : string[18];
         s1      : string[4];
@@ -2090,7 +2177,19 @@ procedure ShipInfo;
       if ((actlist[number] and LockS)<>LockS) or (turn<>today)  then SetColor(cActive)
       else SetColor(cNonActive);
       i := ShipExperience(number);
-      if i >= 0 then s := ' (L' + NStr0(i) + ')' else s := '';
+      s := '';
+      if i >= 0 then
+      begin
+        s := 'L' + NStr0(i);
+        if (turn=today) and ((owner=player) or IsData[owner]) and
+           (hull>0) and (fuel<>-1) and (mission<>-1) then
+        begin
+          j := ExpGain(h);
+          s := s + '+' + NStr0(j);
+          if j>999 then s := ' ' + s else s := ' (' + s + ')';
+        end
+        else s := ' (' + s + ')';
+      end;
       OutTextXY(MX0,72,'Ship '+NStr(number) + s);
       OutTextXY(MX0,80,'Race: '+RaceName[owner]);
       if hull<>-1 then OutTextXY(MX0,88,Hulls[hull].name);

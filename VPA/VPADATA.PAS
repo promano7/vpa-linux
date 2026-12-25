@@ -717,6 +717,15 @@ const
         MinimumChunnelDistance    : int = 100;
         AllowAlliedChunneling     : Boolean = No;
         NumExperienceLevels       : int = 0;
+        { Puntos de experiencia que PHost da a las naves (EP* de pconfig.src) }
+        EPShipAging               : int = 15;
+        EPShipMovement100LY       : int = 40;
+        EPShipHyperjump           : int = 30;
+        EPShipChunnel             : int = 30;
+        EPShipAlchemy100KT        : int = 5;
+        EPShipBuild10Fighters     : IArr11 = (0,0,0,0,0,0,0,0,0,0,0);
+        EPShipBuild1000TorpUnits  : IArr11 = (0,0,0,0,0,0,0,0,0,0,0);
+        EPTrainingScale           : IArr11 = (70,70,70,70,70,70,70,70,70,70,70);
         VcrFileCaps               : word = 0;   { capabilities del fichero VCR (regla PCC2: del 1er registro) }
         ExperienceLevelNames      : string = 'Recruit,Soldier,Experienced,Elite,Ultra Elite';
         AllowAlternativeCombat    : boolean = No;
