@@ -28,4 +28,5 @@ bit-exacto) sin necesidad de DOSBox ni dosemu.
 ---
 
 **License / Licencia:** [`LICENSE.md`](LICENSE.md) · **Base:** VPA 3.67 by
-Alex V. Ivlev (1993–96) · **This port / Este port:** © 2026 Pablo Romano Gómez
+Alex V. Ivlev (1993–96), with the classic changes of / con los cambios clásicos
+de VPA 3.68–3.71 by / de Steffen Frey · **This port / Este port:** © 2026 Pablo Romano Gómez

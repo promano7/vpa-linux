@@ -1177,7 +1177,7 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
   Shift-F11 key of the first general help page now opens the Common
   Mistakes help as it always claimed to
 
-2026-12-25  		VPA-Linux 3.71.1 (Pablo Romano) - in development
+2026-12-25  		VPA-Linux 3.71.1 (Pablo Romano) - classic changes of VPA 3.68 to 3.71
   First release with changes of the DOS versions after 3.67, by Steffen
   Frey (Quapla): the classic ones (HOST and PHost) of 3.68 to 3.71
 ! planet simulator (F6): "growth" said clans but showed a percentage; now
