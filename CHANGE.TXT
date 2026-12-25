@@ -1202,6 +1202,25 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
 2026-12-25  		VPA-Linux 3.73.1 (Pablo Romano) - in development
 ! forecast: under PHost, a Merlin without an alchemy friendly code spent its
   supplies and made no minerals. From VPA 3.72, reworked
+! minefields hidden by an ion storm are no longer erased from the map when a
+  mine sweeping ship is near: hosts do not report a field when a larger storm
+  covers its centre. IonStormsHideMines in PCONFIG.SRC is read
+! /M (read the messages again): ion storms lost their previous positions
++ mines you cannot see: PHost says how far a ship flew through enemy mines.
+  That part of the last move of the selected ship is now thick and red, from
+  the start of the move or, with Alt-M, back from the arrival. It ends at the
+  edge of the field. The ship gets a yellow flag if the fields on the map do
+  not account for that distance. Needs the new VPA.MSG. Suggested by
+  Alexander Bezborodov
++ forecast: the PHost missions 24 (gather-build torpedoes) and 32
+  (gather-build fighters) load from the planet and build, and the fuel for
+  the next move counts it. From VPA 3.72, rewritten
++ starbases of other races are also read from UTIL.DAT: planets visited
+  (record 5) and ships surrendered (record 19). From VPA 3.72, reworked
++ experience (PHost): the ship screen shows the points the ship will get this
+  turn after its level, as in "Ship 20 (L2+47)", with the EP... values of
+  PCONFIG.SRC. Not counted: combat, ion storms and the Academy bonus. From
+  VPA 3.72, rewritten
 
 TODO:
 · Enlarge Data-Field of Common Mistakes, and give better names
