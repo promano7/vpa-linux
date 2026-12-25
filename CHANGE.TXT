@@ -1177,6 +1177,17 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
   Shift-F11 key of the first general help page now opens the Common
   Mistakes help as it always claimed to
 
+2026-12-25  		VPA-Linux 3.71.1 (Pablo Romano) - in development
+  First release with changes of the DOS versions after 3.67, by Steffen
+  Frey (Quapla): the classic ones (HOST and PHost) of 3.68 to 3.71
+! planet simulator (F6): "growth" said clans but showed a percentage; now
+  it shows clans. From VPA 3.70
+! planet simulator (F6): VPA crashed (error 217) when going one turn
+  further after all the colonists had died
+! pillage: the clans killed (20% plus 120 of natives and 20 of colonists)
+  are rounded up, as HOST and PHost do: one clan more or less, in F6 and
+  in the forecast. From VPA 3.70
+
 TODO:
 · Enlarge Data-Field of Common Mistakes, and give better names
 · Read Allies from Messages with VPA.MSG
