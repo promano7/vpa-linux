@@ -1268,6 +1268,7 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
         util_exp  : Util49ShipScore ABSOLUTE util_buf;
         util_sdef : Util57SpecialDef ABSOLUTE util_buf;
         util_rep  : Util56Repair ABSOLUTE util_buf;
+        util_ion  : Util17IonStorm ABSOLUTE util_buf;
         rep       : RepairRec;
         mexptr    : MineExplosionRecordPtr;
     begin
@@ -1448,6 +1449,24 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
                     end;
                     DataChg:=Yes;
                   end;}
+          17    : begin                                 { ion storm }
+                    BlockRead(f,util_ion,SizeOf(util_ion));
+                    if (util_ion.stormid>=1) and (util_ion.stormid<=50) and
+                       (util_ion.volt>0) then
+                    begin
+                      { InitRec busca la tormenta por msgobj, no por id }
+                      msgobj := util_ion.stormid or LockI;
+                      InitRecU(mIonStorm, util_ion.stormid);
+                      x := util_ion.x;
+                      y := util_ion.y;
+                      is.voltage := util_ion.volt;
+                      is.heading := util_ion.head;
+                      is.warp := util_ion.speed;
+                      is.radius := util_ion.radius;
+                      is.grow := (util_ion.grow<>0);
+                      StoreRecU;
+                    end;
+                  end;
           22    : begin                                 { Alliance }
                     BlockRead(f,util_all,Sizeof(util_all));
                     for i:=0 to 4 do begin

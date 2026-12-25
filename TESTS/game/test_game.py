@@ -146,5 +146,60 @@ class Connections(GameTest):
         self.assertEqual(n[-1], 3)
 
 
+class IonStorms(GameTest):
+    """Registro 17 de UTIL.DAT (PHost 4.0j y posteriores)."""
+
+    def storm(self, g, sid, x, y, volt=160, head=45, warp=4, radius=120, grow=1):
+        g.util_record(17, sid, x, y, volt, head, warp, radius, volt // 50 + 1, grow)
+
+    def test_storm_is_read(self):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        self.storm(g, 3, 2100, 2200)
+        self.storm(g, 4, 1900, 1800, volt=80, grow=0)
+        g.play('alt+x')
+        s = g.saved_storms()[10]
+        self.assertEqual(sorted(s), [3, 4])
+        self.assertEqual(s[3], dict(x=2100, y=2200, radius=120, voltage=160, heading=45,
+                                    warp=4, grow=True, px1=-1, py1=-1, px2=-1, py2=-1))
+        self.assertEqual((s[4]['voltage'], s[4]['grow']), (80, False))
+
+    def test_previous_positions_are_those_of_the_same_storm(self):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        self.storm(g, 3, 2100, 2200)
+        self.storm(g, 4, 1900, 1800)
+        g.play('alt+x')
+        g.next_turn()
+        # en otro orden, y la 3 ya no esta: tiene que desaparecer del mapa
+        self.storm(g, 7, 2300, 2300)
+        self.storm(g, 4, 1910, 1810)
+        g.play('alt+x')
+        s = g.saved_storms()[11]
+        self.assertEqual(sorted(s), [4, 7])
+        self.assertEqual((s[4]['x'], s[4]['px1'], s[4]['px2']), (1910, 1900, -1))
+        self.assertEqual(s[7]['px1'], -1)
+
+    def test_reading_the_same_turn_again_keeps_the_previous_position(self):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        self.storm(g, 4, 1900, 1800)
+        g.play('alt+x')
+        g.next_turn()
+        self.storm(g, 4, 1910, 1810)
+        g.play('alt+x')
+        g.play('alt+x')
+        self.assertEqual(g.saved_storms()[11][4]['px1'], 1900)
+
+    def test_dead_or_impossible_storms_are_ignored(self):
+        g = self.game()
+        g.planet(10, 2000, 2000)
+        self.storm(g, 5, 2000, 2100, volt=0)
+        self.storm(g, 51, 2000, 2100)
+        self.storm(g, 0, 2000, 2100)
+        g.play('alt+x')
+        self.assertEqual(g.saved_storms()[10], {})
+
+
 if __name__ == '__main__':
     unittest.main()

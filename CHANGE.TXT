@@ -1196,6 +1196,8 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
   switches the connections on. L hides and shows them; Ctrl-L with 0 goes
   back to the usual distance (ConnectionDist), Enter alone repeats the
   last one and Esc changes nothing. From VPA 3.71, reworked
++ ion storms are also read from UTIL.DAT (record 17, PHost 4.0j and later),
+  besides the messages. From VPA 3.71
 
 TODO:
 · Enlarge Data-Field of Common Mistakes, and give better names
