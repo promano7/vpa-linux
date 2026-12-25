@@ -77,15 +77,49 @@ dos, con y sin turnos anteriores.
 
 ### Bloque 2: 3.72 y 3.73
 
-| Tipo | Cambio | En el port |
+**Abierto el 2026-12-25.** No se cierra hasta incorporar también la petición de
+Alexander sobre las minas ocultas (más abajo). Los fallos están resueltos; las
+mejoras esperan la decisión de Pablo.
+
+| Tipo | Cambio | Resultado |
 |---|---|---|
-| Fallo | Nativos leídos de los bioescaneos | ? |
-| Fallo | Merlin sin friendly code: la previsión reparte bien T, D y M | ? |
-| Mejora | Naves rendidas y bases visitadas leídas de `UTIL.DAT` (registros 19 y 5) | rehacer la parte de la base |
-| Mejora | Experiencia que ganará la nave el próximo turno, en su ficha (PHost) | |
-| Mejora | Parámetros de experiencia leídos de `pconfig.src` | hace falta para la anterior |
-| Mejora | Funciones del casco mejor escritas en la pantalla de construcción | |
-| Mejora | Previsión de movimiento con las misiones extendidas 24 y 32 | |
+| Fallo | Nativos leídos de los bioescaneos | **no**: lo estropeó la 3.70 de DOS («No Native Life») y el port sale de la 3.67. Quedan pruebas del mensaje y del registro 23 |
+| Fallo | Merlin sin friendly code: la previsión reparte bien T, D y M | hecho y **rehecho**: solo fallaba con PHost. El arreglo original deja sin producir nada a `nat`, `nad` y `nam` en HOST |
+| Mejora | Naves rendidas y bases visitadas leídas de `UTIL.DAT` (registros 19 y 5) | por decidir. La base ya se lee del mensaje de exploración; el registro solo aporta si falta. Rehacer: el `and 128` de la sección 2, y no hay comprobación de los números de nave y de base |
+| Mejora | Experiencia que ganará la nave el próximo turno, en su ficha (PHost) | por decidir. Solo sirve en partidas con niveles de experiencia. `CalcMassMove` va sin inicializar (sección 2) |
+| Mejora | Parámetros de experiencia leídos de `pconfig.src` | va con la anterior |
+| Mejora | Funciones del casco mejor escritas en la pantalla de construcción | por decidir. El nivel de experiencia de cada función depende de `VPACC`, que aquí no se compila: solo queda el retoque de la línea |
+| Mejora | Previsión de movimiento con las misiones extendidas 24 y 32 | por decidir. En el port, la previsión no hace nada con ellas. En 3.83a la 24 (cargar minerales y hacer torpedos) tampoco está, y la 32, que es solo de cazas, hace también torpedos |
+
+#### Minas ocultas por una tormenta (petición de Alexander, 2026-12-25)
+
+Con `IonStormsHideMines`, PHost no informa de un campo ajeno si una tormenta
+mayor que él le tapa el centro. Lo único que llega es el mensaje de la nave:
+
+    (-s0030)<<< SUBSPACE MESSAGE >>>
+    <línea en blanco>
+    Destructor 30
+    We have passed through a
+    mine field.
+    We passed through  43
+    light years of mines last turn.
+
+No hay registro de `UTIL.DAT` para esto. Alexander pide marcar la nave y resaltar
+en su último trayecto esa distancia: por defecto desde la salida y, con una
+tecla, desde la llegada; si todo el vuelo fue entre minas, el trayecto entero. El
+extremo del tramo señala el borde del campo.
+
+- **Comprobado** con un turno real de Pablo (PHost, turno 45): un vuelo de 64,6 al
+  con 43 entre minas; el punto a 43 al de la salida cae a 0,4 al del borde del
+  campo, que en ese turno sí se veía. La salida se dedujo de los impactos y de un
+  planeta que está en esa recta.
+- **Un mensaje por nave**, también para las que viajan juntas (nueve en ese
+  turno). Los campos propios no cuentan.
+- `VPA.MSG` de la 3.80 ya trae la plantilla, con una bandera en la nave.
+- **Por saber:** qué distancia da si la nave cruza varios campos.
+- **Fallo propio, reproducido:** si una nave que barre minas está al alcance de un
+  campo conocido y el host no informa de él, VPA lo borra del mapa
+  (`VPAINIT.PAS`, «check old mines»), también cuando lo tapa una tormenta.
 
 ### Bloque 3: 3.74 a 3.77
 

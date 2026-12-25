@@ -1199,6 +1199,10 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
 + ion storms are also read from UTIL.DAT (record 17, PHost 4.0j and later),
   besides the messages. From VPA 3.71
 
+2026-12-25  		VPA-Linux 3.73.1 (Pablo Romano) - in development
+! forecast: under PHost, a Merlin without an alchemy friendly code spent its
+  supplies and made no minerals. From VPA 3.72, reworked
+
 TODO:
 · Enlarge Data-Field of Common Mistakes, and give better names
 · Read Allies from Messages with VPA.MSG
