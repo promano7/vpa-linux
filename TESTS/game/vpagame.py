@@ -207,7 +207,7 @@ class Game:
         with open(name, encoding='latin1') as f:
             return f.read()
 
-    def play(self, *keys, timeout=30):
+    def play(self, *keys, timeout=30, options=()):
         """Escribe la partida, pulsa las teclas y devuelve un Step por tecla
         (el primero, el 0, es el arranque)."""
         self.write()
@@ -220,7 +220,7 @@ class Game:
         if os.path.exists(log):
             os.remove(log)
         with open(os.path.join(self.dir, 'stdout'), 'w+') as out:
-            p = subprocess.Popen([VPA, str(self.race), 'g'], cwd=self.dir, env=env,
+            p = subprocess.Popen([VPA, str(self.race), 'g', *options], cwd=self.dir, env=env,
                                  stdin=subprocess.DEVNULL, stdout=out, stderr=out)
             end = time.time() + timeout
             done = False

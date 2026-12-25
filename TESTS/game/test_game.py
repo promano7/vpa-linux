@@ -190,6 +190,8 @@ class IonStorms(GameTest):
         g.play('alt+x')
         g.play('alt+x')
         self.assertEqual(g.saved_storms()[11][4]['px1'], 1900)
+        g.play('alt+x', options=['/M'])
+        self.assertEqual(g.saved_storms()[11][4]['px1'], 1900)
 
     def test_dead_or_impossible_storms_are_ignored(self):
         g = self.game()
@@ -395,6 +397,15 @@ class HiddenMines(GameTest):
 
     def test_ship_is_marked_when_the_known_field_explains_only_a_part(self):
         self.assertEqual(self.marks(43, field=(2000, 2000, 100)), [[2060, 2000]])
+
+    def test_reading_the_messages_again_does_not_repeat_the_marks(self):
+        g = self.fly(43, 'alt+x')
+        for i in range(2):
+            g.play('alt+x', options=['/M'])
+            self.assertEqual([r[:2] for r in g.saved_blocks(self.PASSAGES)[11]], [[20, 43]])
+            self.assertEqual([r[1:3] for r in g.saved_blocks(b'MARK')[11]], [[2060, 2000]])
+        self.steps = g.play('Return', 'Tab', 'Tab', '1')
+        self.assertEqual(len(self.spans(4, self.MINES)), 1)     # sabe aun de donde venia
 
     def test_a_field_far_from_the_path_explains_nothing(self):
         self.assertEqual(self.marks(43, field=(2030, 2100, 900)), [[2060, 2000]])

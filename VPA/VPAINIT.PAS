@@ -1090,8 +1090,11 @@ procedure ReadData;
         if ion[k]<>nil then
         with ion[k]^ do
         begin
-          px2:=px1; py2:=py1;
-          px1:=x; py1:=y;
+          if TTurn<>TEnd then   { con /M se relee el mismo turno: ya estan bien }
+          begin
+            px2:=px1; py2:=py1;
+            px1:=x; py1:=y;
+          end;
           radius:=0;
         end;
 
