@@ -53,7 +53,8 @@ el bloque.
 
 ### Bloque 1: 3.68 a 3.71
 
-**Programado y probado el 2026-12-25; falta jugar un turno con la rama.** Sale como 3.71.1. Steffen reúne 3.68-3.70 en un commit.
+**Cerrado el 2026-12-25**, probado por Pablo en una partida real; sale como
+3.71.1. Steffen reúne 3.68-3.70 en un commit.
 
 | Tipo | Cambio | Resultado |
 |---|---|---|
@@ -152,3 +153,4 @@ Después, partida real de Pablo y de Alexander antes de publicar.
 | 2026-12-25 | La distancia escrita para ver las conexiones se conserva en el mapa |
 | 2026-12-25 | Orbiter, add-on de HOST, queda fuera |
 | 2026-12-25 | La 3.67.8 se publica antes que el bloque 1, que será la 3.71.1 |
+| 2026-12-25 | Ctrl-L enciende la capa L de las conexiones |
