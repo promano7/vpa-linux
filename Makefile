@@ -33,6 +33,9 @@ ABIPLUGS  = stub_backend bad_nosymbol bad_abiversion bad_structsize bad_nullproc
 FPCPLUG   = $(FPC) -MOBJFPC -Cg -FiGRAPH -FU$(ABIDIR)
 FPCTP     = $(FPC) -Mtp -Ci- -Cr- -Co- -Ct- -FiGRAPH -FuGRAPH -FU$(ABIDIR)
 
+# End-to-end tests on synthetic games (TESTS/game/): the scripted plugin
+GAMETESTS = build/game
+
 # Graphics backend plugins (WAYLAND.md, Phase 5): every subdirectory of
 # BACKENDS/ is one .so, built with @plugins.cfg (objfpc, PIC, checks ON) against
 # a separate PIC build of the vendored ptc/ptcwrapper/ptcgraph in
@@ -88,7 +91,7 @@ FPCCORE   = $(FPC) -Mtp -Ci- -Cr- -Co- -Ct- -vwn
 
 .PHONY: all build clean run help hlp data ptc debug heaptrc abi-plugins loader-test detect-test \
         plugin-units x11-plugin wayland-units wayland-plugin wayland-test wayland-input-test plugins threads-test nodisplay-test window-test input-test scene-test deps-test \
-        graphapi-test initgraph-test coreinput-test direct-units visual-test sdl3 hhh-check
+        graphapi-test initgraph-test coreinput-test direct-units visual-test sdl3 game-test hhh-check
 
 # 'data' runs 'build' and 'hlp', and both drive fpc over the same build/
 # directory: never run them concurrently, even with 'make -jN'.
@@ -147,7 +150,7 @@ run: build
 ## clean : remove build artifacts
 clean:
 	rm -f build/*.ppu build/*.o build/*.rsj build/*.a $(BIN)
-	rm -rf $(PKGDIR) $(ABIDIR) $(PLUGDIR) $(X11TESTS) $(WLTESTS) $(CORETESTS) $(DIRECTUNITS)
+	rm -rf $(PKGDIR) $(ABIDIR) $(PLUGDIR) $(X11TESTS) $(WLTESTS) $(CORETESTS) $(DIRECTUNITS) $(GAMETESTS)
 	@echo ">> Cleaned."
 
 ## plugin-units : PIC build of the vendored ptc, ptcwrapper and ptcgraph for the
@@ -283,6 +286,15 @@ visual-test: build hlp wayland-plugin
 ##             navigate as designed. Needs only python3.
 hhh-check:
 	python3 TESTS/hhh/test_hhh.py -v
+
+## game-test : end-to-end tests of VPA on small synthetic games: the real
+##             executable runs with a scripted graphics plugin that presses the
+##             keys and logs the text and lines VPA draws (TESTS/game/). Needs
+##             no display, no RESOURCE.PLN and no real game, only python3.
+game-test: build
+	@mkdir -p $(GAMETESTS)
+	$(FPC) -MOBJFPC -Cg -FiGRAPH -FU$(GAMETESTS) -o$(GAMETESTS)/libvpagraph-x11.so TESTS/game/script_backend.lpr
+	python3 TESTS/game/test_game.py -v
 
 ## plugins : build the backend plugins of a default build (today: x11; the
 ##           Wayland plugin is still opt-in, 'make wayland-plugin', until Phase 12)
