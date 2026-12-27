@@ -213,9 +213,12 @@ Stable  [appears to be],[appears to be]
 End
 
 ; *** Mine fields exploding
+; PHOST has another message with the same title, "Detected N explosions from
+; minefield at (x, y)": mines lost to rounding in only one field. Skipped.
 Message MineExplosion
 Check   1,[Long Range Sensors]
 Check   2,1,Mine fields exploding
+Check   [Between (]
 X       [Between (],[(]
 Y       [Between (],[,,]
 X2      [and (],[(]

@@ -1,4 +1,6 @@
 """Pruebas de punta a punta de VPA sobre partidas sinteticas (make game-test)."""
+import os
+import struct
 import unittest
 
 from vpagame import Game
@@ -313,6 +315,46 @@ class MinesUnderAStorm(GameTest):
 
     def test_the_host_may_not_hide_them(self):
         self.assertEqual(self.mines_left((2090, 2000, 80), IonStormsHideMines='No'), [])
+
+
+class MineExplosions(GameTest):
+    """"Mine fields exploding!": dos mensajes con el mismo titulo."""
+
+    def play(self, *lines, phost=False):
+        g = self.game(race=3)
+        g.planet(10, 2000, 2000)
+        if phost:
+            g.phost()
+        g.message('(-m0000)<< Long Range Sensors >>', 'Mine fields exploding!', *lines)
+        steps = g.play('Return', 'alt+x')
+        self.assertEqual(steps[1].text_at(496, 72), 'Planet 10')
+        return g
+
+    def explosions(self, g):
+        """Registros 29 (x1, y1, x2, y2, unidades) del UTILn.DAT que VPA hace
+        con los mensajes cuando el host, HOST, no lo manda."""
+        with open(os.path.join(g.game, 'UTIL3.DAT'), 'rb') as f:
+            data = f.read()
+        found, pos = [], 0
+        while pos + 4 <= len(data):
+            rtype, size = struct.unpack_from('<2h', data, pos)
+            if rtype == 29:
+                r = struct.unpack_from('<6hl', data, pos + 4)
+                found.append((r[0], r[1], r[3], r[4], r[6]))
+            pos += 4 + size
+        return found
+
+    def test_two_fields(self):
+        g = self.play('Between ( 1430, 2011)', 'and ( 1474, 2120)',
+                      ' 364 explosions detected!')
+        self.assertNotIn('VPA.MSG line', g.stdout)
+        self.assertEqual(self.explosions(g), [(1430, 2011, 1474, 2120, 364)])
+
+    def test_rounding_losses_of_one_field(self):
+        """Solo de PHost: VPA se paraba con "Bad line number"."""
+        g = self.play('Detected 1 explosions', 'from minefield at (1345, 2073).',
+                      phost=True)
+        self.assertNotIn('VPA.MSG line', g.stdout)
 
 
 class HiddenMines(GameTest):

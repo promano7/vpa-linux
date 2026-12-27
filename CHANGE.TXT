@@ -1206,6 +1206,9 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
   mine sweeping ship is near: hosts do not report a field when a larger storm
   covers its centre. IonStormsHideMines in PCONFIG.SRC is read
 ! /M (read the messages again): ion storms lost their previous positions
+! PHost: VPA stopped at "Bad line number (VPA.MSG line 219...)" with the mine
+  explosion message "Detected N explosions from minefield at (x, y)". Nothing
+  was lost. Needs the new VPA.MSG
 + mines you cannot see: PHost says how far a ship flew through enemy mines.
   That part of the last move of the selected ship is now thick and red, from
   the start of the move or, with Alt-M, back from the arrival. It ends at the
