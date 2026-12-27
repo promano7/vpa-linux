@@ -336,6 +336,12 @@ TYPE Util55Production = RECORD
                           amount : INTEGER;
                         END;
 
+TYPE Util53MinesLost = RECORD
+          x, y       : INTEGER;
+          mid        : INTEGER;
+          units      : LONGINT;
+     END;
+
 TYPE Util56Repair = RECORD
                       sid         : INTEGER;
                       reason      : INTEGER;

@@ -357,6 +357,76 @@ class MineExplosions(GameTest):
         self.assertNotIn('VPA.MSG line', g.stdout)
 
 
+class MinesDestroyMines(GameTest):
+    """Las minas que explotan contra otro campo (registros 29 y 53 de UTIL.DAT)
+    se descuentan si el host no vuelve a informar del campo despues."""
+
+    def turn(self, *records, options=(), again=False, g=None):
+        """Lee un turno con esos registros, en ese orden."""
+        g = g or self.game(race=3)
+        if not g.planets:
+            g.planet(10, 2000, 2000)
+        g.phost()
+        for r in records:
+            g.util_record(*r)
+        g.play('alt+x')
+        if again:
+            g.play('alt+x', options=options)
+        return g
+
+    def units(self, g):
+        """{Id: unidades} de los campos guardados en el ultimo turno."""
+        return {r[0]: r[5] + (r[6] << 16) for r in g.saved_blocks(b'MINE')[g.turn]}
+
+    def field(self, units, cause=0):
+        return (0, 120, 1430, 2011, 3, units, 0, 0, 0, cause)
+
+    def blast(self, other, units):
+        return (29, 1430, 2011, 120, 1474, 2120, other, units, 0)
+
+    def test_two_blasts_destroy_a_field(self):
+        g = self.game(race=3)
+        g.message('(-l0120)<<< Sub Space Message >>>', '', 'From: Crucero 485',
+                  'We have converted our', 'torpedoes into deep space mines',
+                  'and laid them in a field centered', 'at ( 1430 ,  2011 )',
+                  ' 1000 mines were laid', 'Mine field ID#  120 now contains',
+                  ' 1000 mine units and is', ' 31 light years in radius')
+        self.turn(self.field(1000), self.blast(84, 364), self.blast(96, 636), g=g)
+        self.assertEqual(self.units(g), {120: 0})
+        g.next_turn()
+        self.turn(g=g)
+        self.assertEqual(self.units(g), {})
+
+    def test_what_is_left_of_a_field(self):
+        g = self.turn(self.field(1000), self.blast(84, 364))
+        self.assertEqual(self.units(g), {120: 636})
+
+    def test_rounding_losses_count_too(self):
+        g = self.turn(self.field(1000), self.blast(84, 364), (53, 1430, 2011, 120, 1, 0))
+        self.assertEqual(self.units(g), {120: 635})
+
+    def test_a_later_report_already_counts_them(self):
+        g = self.turn(self.field(1000), self.blast(84, 364), self.field(636, 2))
+        self.assertEqual(self.units(g), {120: 636})
+
+    def test_reading_the_same_turn_again_does_not_count_them_twice(self):
+        for options in ((), ('/M',)):
+            g = self.turn(self.field(1000), self.blast(84, 364), again=True, options=options)
+            self.assertEqual(self.units(g), {120: 636})
+
+    def old_field(self, lost):
+        """Un campo de 1000 del turno anterior del que hoy solo se sabe esto."""
+        g = self.turn(self.field(1000))
+        g.next_turn()
+        return self.units(self.turn(self.blast(84, lost), g=g))
+
+    def test_an_old_field_that_is_destroyed(self):
+        self.assertEqual(self.old_field(950), {120: 0})        # decae un 5%
+
+    def test_an_old_field_that_may_be_there_is_kept(self):
+        self.assertEqual(self.old_field(364), {120: 1000})
+
+
 class HiddenMines(GameTest):
     """"We passed through N light years of mines", de PHost."""
     MINES = 12          # color del tramo entre minas

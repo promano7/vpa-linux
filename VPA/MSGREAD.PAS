@@ -205,6 +205,11 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
         minesDest  : int; {mine units swept}
         units      : long; {mine units exploding}
         writeUtilData : boolean;
+        blasts  : array[1..500] of record       { minas estalladas, de UTIL.DAT }
+                    known       : boolean;      { hay informe del campo este turno }
+                    units       : long;         { las del ultimo informe }
+                    lost        : long;         { y las estalladas despues }
+                  end;
 
   procedure Warning (s:string; cancel:boolean);
     begin
@@ -1229,6 +1234,36 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
         activity:=(activity and ($FF-EP_Base-EP_NoBase)) or IIF(base,EP_Base,EP_NoBase);
     end;
 
+  procedure NoteBlast (id:int; units:long);
+    begin
+      if (id>=1) and (id<=500) then inc(blasts[id].lost,units);
+    end;
+
+  { Descuenta de cada campo las minas que han estallado contra otro campo despues
+    del ultimo informe del host (blasts, de UTIL.DAT). Se parte de las unidades de
+    ese informe y no de las guardadas: UTIL.DAT se relee en cada arranque, y los
+    mensajes, que van despues, repiten el numero de antes de las explosiones. }
+  procedure ApplyBlasts;
+    var i,t     : int;
+        left    : long;
+    begin
+      with TEnd^.data^ do
+      for i:=1 to 500 do
+        if (blasts[i].lost>0) and (mines[i]<>nil) then
+        with mines[i]^ do
+        begin
+          if blasts[i].known then left:=MaxL(blasts[i].units-blasts[i].lost,0)
+          else begin
+            { Sin informe de hoy solo se sabe lo que podia quedar de el. Si ha
+              estallado todo eso, ya no esta; si no, se deja como estaba. }
+            left:=units;
+            for t:=when+1 to today do left:=DecayMineUnits(left,web and 1=1);
+            if blasts[i].lost>=left then left:=0 else left:=units;
+          end;
+          if units<>left then begin units:=left; DataChg:=Yes end;
+        end;
+    end;
+
   procedure ReadUtilData;
     var uh      : record
                     rtype       : int;
@@ -1287,6 +1322,7 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
         util_drain: Util40WebDrain ABSOLUTE util_buf;
         util_exp  : Util49ShipScore ABSOLUTE util_buf;
         util_sdef : Util57SpecialDef ABSOLUTE util_buf;
+        util_mlost: Util53MinesLost ABSOLUTE util_buf;
         util_rep  : Util56Repair ABSOLUTE util_buf;
         util_ion  : Util17IonStorm ABSOLUTE util_buf;
         util_surr : Util19Surrender ABSOLUTE util_buf;
@@ -1323,6 +1359,12 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
                     m.web := util_mf.web;
                     m.units := util_mf.units;
                     StoreRecU;
+                    if (id>=1) and (id<=500) then
+                    begin
+                      blasts[id].known:=Yes;
+                      blasts[id].units:=util_mf.units;
+                      blasts[id].lost:=0;
+                    end;
                   end;
           { 1 - Explosion (can this be done?) }
           { 2 - Mine Hit (not processed by vpa.msg) }
@@ -1537,6 +1579,8 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
                     ReadConfigFile(addir+PCONFIG_SRC,sPHOST);
           29    : begin                                     { Minefield Explosions }
                     BlockRead(f,util_mexp,Sizeof(util_mexp));
+                    NoteBlast(util_mexp.mid1,util_mexp.units);
+                    NoteBlast(util_mexp.mid2,util_mexp.units);
                     mexptr:=MineExplosions;
                     while (mexptr^.next<>NIL) do begin
                        if (mexptr^.mid1=util_mexp.mid1) and
@@ -1623,6 +1667,10 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
                     rep.damage:=util_rep.damage;
                     rep.crew:=util_rep.crew;
                     AddRepair(TEnd,rep);
+                  end;
+          53    : begin                                 { rounding losses }
+                    BlockRead(f,util_mlost,Sizeof(util_mlost));
+                    NoteBlast(util_mlost.mid,util_mlost.units);
                   end;
           40    : begin
                     BlockRead(f,util_drain,Sizeof(util_drain));
@@ -1749,7 +1797,9 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
 
     {if PHOST then ReadUtilData;}
     PurgeUtilData(false);
+    FillChar(blasts,SizeOf(blasts),0);
     ReadUtilData;
+    ApplyBlasts;
 
     if not lookmsg then
     begin
@@ -2028,6 +2078,7 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
     Close(t);
     CloseData(f);
     FinishUtilData;
+    ApplyBlasts;
     if race=player then
     begin
       BlockWrite(g,keeplist^[2],keeplist^[1]*2);

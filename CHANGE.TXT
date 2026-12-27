@@ -1209,6 +1209,10 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
 ! PHost: VPA stopped at "Bad line number (VPA.MSG line 219...)" with the mine
   explosion message "Detected N explosions from minefield at (x, y)". Nothing
   was lost. Needs the new VPA.MSG
+! PHost: mines that exploded against another field were not subtracted, so a
+  field that was destroyed stayed on the map, whole. Read from UTIL.DAT
+  (records 29 and 53). A field with no report this turn is only removed when
+  all it could have left has exploded
 + mines you cannot see: PHost says how far a ship flew through enemy mines.
   That part of the last move of the selected ship is now thick and red, from
   the start of the move or, with Alt-M, back from the arrival. It ends at the
