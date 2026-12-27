@@ -91,7 +91,8 @@ la respuesta de Alexander.
 | Mejora | Previsión con las misiones extendidas 24 y 32 | hecho y **rehecho**: en 3.83a no hay 24, no se carga nada del planeta y la 32, que es solo de cazas, hace torpedos |
 
 `make visual-test` (X11): 23 de 23, con E06 vuelta a dorar por la experiencia. La
-partida de referencia tiene niveles de experiencia y sus propios valores EP.
+partida de referencia tiene niveles de experiencia y sus propios valores EP. El
+2026-12-27 se vuelve a dorar E03: ocho campos cuyas minas estallaron (9c2c41a).
 
 Tres fallos más, de una partida real de Pablo (TITAN25, 2026-12-27); no vienen de
 las versiones DOS posteriores:
