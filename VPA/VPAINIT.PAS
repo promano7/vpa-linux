@@ -739,6 +739,7 @@ procedure ReadData;
         tmpscore : ScoreList;
         racenr   : int;
         decayed  : word;
+        dry      : array [1..999] of boolean;   { naves sin combustible }
   begin
    {$IFDEF VPACC}
     Hullfunc.InitHullFunc;
@@ -919,6 +920,7 @@ procedure ReadData;
         end;
 
         FillChar(HaveShip,SizeOf(HaveShip),0);
+        FillChar(dry,SizeOf(dry),0);
 
         for r:=1 to 12 do
         if (r=12) or IsData[r] then
@@ -940,6 +942,11 @@ procedure ReadData;
             end;
             BackTrack(ship[k],h,k,NewTurn and RWMode and KeepWayPoints and (h.owner=player));
             SetShipMass(h);
+            { ship[k] es aun la del turno anterior: si llego a 0 en este, el host
+              la conto con combustible. Con /M ya es la de hoy y no se sabe; se
+              da por seca, que solo hace que no se borre nada. }
+            dry[k]:=(h.fuel<=0) and ((ship[k]=nil) or (ship[k]^.when=today) or
+                                     (ship[k]^.fuel<=0));
             if (ship[k]=nil) or Diff(h,ship[k]^,SizeOf(SRec)-2) then
             begin
               if ship[k]=nil then
@@ -1267,7 +1274,7 @@ procedure ReadData;
              not HiddenByStorm(mines[k]^) then
             for i:=1 to 999 do
               with ship[i]^ do
-              if (ship[i]<>nil) and (when=today) and
+              if (ship[i]<>nil) and (when=today) and not dry[i] and
            ((owner=player) or IsData[owner]) and (mission=2) and (px1<>-1) and
            ( Sqrt(Distance2(px1,py1,mines[k]^.x,mines[k]^.y)) <=
              Sqrt(mines[k]^.units)+DetectMineRange          ) then

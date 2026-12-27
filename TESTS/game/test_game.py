@@ -317,6 +317,42 @@ class MinesUnderAStorm(GameTest):
         self.assertEqual(self.mines_left((2090, 2000, 80), IonStormsHideMines='No'), [])
 
 
+class SweepersWithoutFuel(GameTest):
+    """Una nave sin combustible no busca minas: que el host no informe de un
+    campo que tiene cerca no quiere decir que ya no este."""
+
+    def mines_left(self, *fleet, options=None):
+        """fleet: (combustible antes, combustible ahora) de cada nave."""
+        g = self.game(race=3)
+        g.planet(10, 2000, 2000)
+        g.phost()
+        g.util_record(0, 7, 2100, 2000, 9, 900, 0, 0, 0, 2)     # radio 30
+        for i, (before, _) in enumerate(fleet):
+            g.ship(20 + i, 2000, 2000, mission=2, fuel=before)
+        g.play('alt+x')
+        g.next_turn()
+        g.phost()
+        g.ships = []
+        for i, (_, now) in enumerate(fleet):
+            g.ship(20 + i, 2000, 2000, mission=2, fuel=now)
+        g.play('alt+x')
+        if options:
+            g.play('alt+x', options=options)
+        return g.saved_mines()[11]
+
+    def test_a_field_near_a_ship_without_fuel_is_kept(self):
+        self.assertEqual(self.mines_left((0, 0)), [7])
+
+    def test_it_is_still_kept_when_reading_the_turn_again(self):
+        self.assertEqual(self.mines_left((0, 0), options=['/M']), [7])
+
+    def test_a_ship_that_spent_its_last_fuel_did_look(self):
+        self.assertEqual(self.mines_left((15, 0)), [])
+
+    def test_another_ship_with_fuel_is_enough(self):
+        self.assertEqual(self.mines_left((0, 0), (100, 90)), [])
+
+
 class MineExplosions(GameTest):
     """"Mine fields exploding!": dos mensajes con el mismo titulo."""
 

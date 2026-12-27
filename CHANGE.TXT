@@ -1205,6 +1205,9 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
 ! minefields hidden by an ion storm are no longer erased from the map when a
   mine sweeping ship is near: hosts do not report a field when a larger storm
   covers its centre. IonStormsHideMines in PCONFIG.SRC is read
+! minefields near a mine sweeping ship without fuel were erased from the map:
+  such a ship does not look for mines, so no report does not mean that the
+  field is gone
 ! /M (read the messages again): ion storms lost their previous positions
 ! PHost: VPA stopped at "Bad line number (VPA.MSG line 219...)" with the mine
   explosion message "Detected N explosions from minefield at (x, y)". Nothing

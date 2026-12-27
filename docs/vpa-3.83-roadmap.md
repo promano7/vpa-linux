@@ -93,7 +93,7 @@ la respuesta de Alexander.
 `make visual-test` (X11): 23 de 23, con E06 vuelta a dorar por la experiencia. La
 partida de referencia tiene niveles de experiencia y sus propios valores EP.
 
-Dos fallos más, de una partida real de Pablo (TITAN25, 2026-12-27); no vienen de
+Tres fallos más, de una partida real de Pablo (TITAN25, 2026-12-27); no vienen de
 las versiones DOS posteriores:
 
 - `VPA.MSG` tomaba por explosión entre dos campos el mensaje de PHost de un solo
@@ -102,6 +102,11 @@ las versiones DOS posteriores:
   de los registros 29 y 53 de `UTIL.DAT` posteriores al último informe del campo
   (registro 0). Sin informe de este turno, el campo solo se quita si ha estallado
   todo lo que podía quedar de él. HOST no manda esos registros: ahí no cambia nada.
+- VPA borraba los campos cercanos a una nave que barre minas si el host no
+  informaba de ellos, aunque la nave no tuviera combustible y por tanto no
+  buscara nada (`missions.html` de PHost). En TITAN25, 23 campos en los turnos 35,
+  42 y 45. Ahora no cuentan las naves que estaban a 0 y siguen a 0. La regla
+  parecida que usa `KORE*.DAT` no se ha tocado.
 
 De la experiencia no se cuentan el combate ni las tormentas, que no se saben de
 antemano, ni la bonificación de las naves Academy: el modelo de funciones de
@@ -214,3 +219,4 @@ Después, partida real de Pablo y de Alexander antes de publicar.
 | 2026-12-26 | Bloque 2: entra todo menos las funciones del casco mejor escritas |
 | 2026-12-26 | Se corrige el borrado de campos tapados por una tormenta. La marca de minas ocultas, solo si el campo no está en el mapa. Alt-M cambia entre salida y llegada |
 | 2026-12-27 | Se descuentan las minas que explotan, dentro de la 3.73.1 |
+| 2026-12-27 | Una nave sin combustible no hace borrar campos de minas, también en la 3.73.1 |
