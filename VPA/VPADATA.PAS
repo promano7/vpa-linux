@@ -666,6 +666,9 @@ const
         { Una tormenta de iones esconde los campos de minas a los que tapa el
           centro, si es mayor que ellos (IonStormsHideMines de PHost) }
         StormsHideMines : boolean = Yes;
+        { Los campos estallan uno a uno al poner minas, y no todos a la vez
+          despues (AlternativeMinesDestroyMines de PHost) }
+        MinesExplodeInTurn : boolean = No;
         { RunHost ya ha hecho lo que el host hace antes de mover: las naves ya
           llevan lo que cargan del planeta y no hay que contarlo otra vez }
         HostRun         : boolean = No;

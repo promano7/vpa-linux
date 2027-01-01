@@ -155,23 +155,29 @@ tramo solo valdría para el primero.
 #### Campos ocultos que estallan (método de Alexander, 2027-01-01)
 
 Si un campo que el host no enseña estalla contra otro que sí se ve, el registro 29
-de `UTIL.DAT` da su Id y su centro. PHost quita minas a los dos hasta que dejan de
-solaparse, así que su radio es la distancia entre centros menos el radio que le
-queda al otro; con varias explosiones, vale el menor. `EstimateFields`
+de `UTIL.DAT` da su Id y su centro. En el momento en que dejan de solaparse, su
+radio es la distancia entre centros menos el radio del otro. `EstimateFields`
 (`MSGREAD.PAS`) lo guarda como un campo más, con el bit 3 de `web`.
+
+Ese momento se sabe: PHost quita minas de todos los solapes a la vez y al mismo
+ritmo (`formulas.html`), así que las minas del registro son también el tiempo que
+duró ese solape. Cada campo sigue perdiendo minas en los que duran más
+(`LostAfter`). Con `AlternativeMinesDestroyMines = Yes` estallan de uno en uno y
+no hay reloj común: se usan los radios finales, y el resultado es un máximo.
 
 - No tiene tecla propia: se ve con los demás campos (Shift-M). Su ficha dice
   «(from explosions)». El dueño es «Someone's», salvo que el campo ya estuviera en
   el mapa: el registro no lo dice.
 - Mandan los datos del host (registro 0) y los de `KORE*.DAT`, si los hay.
-- Es un máximo: exacto si solo se cruzan minas de dos jugadores, y grande de más
-  si un tercero le ha quitado otras. En una simulación simplificada acierta a 1 al
-  o menos en el 95 % y en el 58 % de los casos.
+- **Comprobado** con la partida de referencia de las pruebas visuales (turno 90):
+  quitando el informe de cada uno de los 10 campos que chocaron y que el host sí
+  enseña, el radio calculado queda a 0,14 al o menos del real, y los cinco que
+  quedaron destruidos salen destruidos. Con los radios finales, sin el reloj, el
+  campo 27 daba 101,4 en vez de 77,6.
 - En la captura de Alexander, el cálculo y el círculo que él dibujó difieren un 1 %,
   y el tramo entre minas de su nave acaba en ese mismo círculo.
+- Sale de más si alguien barre el campo después de los choques.
 - HOST no manda el registro 29, y su mensaje no trae los Id: ahí no cambia nada.
-
-**Por probar** con una partida real.
 
 ### Bloque 3: 3.74 a 3.77
 

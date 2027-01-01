@@ -511,9 +511,9 @@ class MinesDestroyMines(GameTest):
 
 class FieldsFoundByExplosions(GameTest):
     """Un campo que el host no ensena (una tormenta lo tapa) se descubre al
-    estallar contra uno propio: el registro 29 de UTIL.DAT da su Id y su centro, y
-    los dos acaban sin solaparse, asi que su radio es la distancia entre centros
-    menos el radio que le queda al propio."""
+    estallar contra otro que si se ve: el registro 29 de UTIL.DAT da su Id y su
+    centro, y los dos pierden minas a la vez hasta que dejan de solaparse. En ese
+    momento su radio es la distancia entre centros menos el radio del otro."""
 
     HIDDEN = (2000, 2000, 84)
     EAST = (2100, 2000, 120)            # a 100 al
@@ -568,6 +568,65 @@ class FieldsFoundByExplosions(GameTest):
         self.report(g, self.NORTH, 2500)            # 110 - 50 = 60
         g.play('alt+x')
         self.assertEqual(self.found(g)[3], 60 * 60)
+
+    # PHost quita minas de todos los solapes a la vez y al mismo ritmo: las que
+    # estallan entre dos campos dicen tambien cuando se separaron.
+
+    def test_ours_was_larger_when_they_came_apart(self):
+        g = self.new_game()
+        self.blast(g, self.EAST, self.HIDDEN, 300)
+        self.blast(g, self.EAST, (2200, 2000, 90), 800)     # y siguio con otro
+        self.report(g, self.EAST, 900)                      # entonces, 1400
+        g.play('alt+x')
+        self.assertEqual(self.found(g)[3], int((100 - 1400 ** .5) ** 2))
+
+    def test_it_went_on_exploding_against_another_one(self):
+        g = self.new_game()
+        self.blast(g, self.EAST, self.HIDDEN, 300)
+        self.blast(g, (1900, 2000, 90), self.HIDDEN, 1000)
+        self.report(g, self.EAST, 900)
+        g.play('alt+x')
+        self.assertEqual(self.found(g)[3], 4900 - 700)
+
+    def test_it_was_destroyed_by_another_one(self):
+        g = self.new_game()
+        self.blast(g, self.EAST, self.HIDDEN, 300)
+        self.blast(g, (1900, 2000, 90), self.HIDDEN, 5200)
+        self.report(g, self.EAST, 900)
+        g.play('alt+x')
+        self.assertIsNone(self.found(g))
+
+    def test_a_real_turn(self):
+        """El campo 160 choco con doce en un turno real de PHost 4. Quedandose con
+        su informe, sale el radio que el host daba de los demas."""
+        g = self.game(race=9)
+        g.planet(10, 2000, 2000)
+        g.phost()
+        hub = (1825, 3059, 160)
+        others = {27: (1684, 2894, 201, 6028), 44: (1763, 2928, 199, 29),
+                  62: (1825, 3059, 1024, 0), 72: (1712, 3033, 21, 0),
+                  109: (1883, 2921, 26, 33), 199: (1830, 2902, 56, 198),
+                  213: (1812, 2962, 209, 0), 235: (1720, 2907, 1330, 3513),
+                  259: (1864, 2946, 63, 0), 331: (1856, 2873, 802, 3376),
+                  397: (1757, 2858, 3696, 9319)}
+        for fid, (x, y, units, left) in others.items():
+            self.blast(g, hub, (x, y, fid), units)
+        self.report(g, hub, 13373, owner=3)
+        g.play('alt+x')
+        for fid, (x, y, units, left) in others.items():
+            with self.subTest(field=fid):
+                found = self.found(g, fid)
+                self.assertAlmostEqual(found[3] ** .5 if found else 0, left ** .5,
+                                       delta=0.15)
+
+    def test_the_old_way_of_exploding_has_no_common_clock(self):
+        g = self.new_game()
+        g.pconfig = {'AlternativeMinesDestroyMines': 'Yes'}
+        self.blast(g, self.EAST, self.HIDDEN, 300)
+        self.blast(g, self.EAST, (2200, 2000, 90), 800)
+        self.report(g, self.EAST, 900)
+        g.play('alt+x')
+        self.assertEqual(self.found(g)[3], 4900)
 
     def test_webs_explode_against_webs(self):
         self.assertTrue(self.found(self.one_blast(web=1))[4] & self.WEB)

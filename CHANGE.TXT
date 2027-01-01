@@ -1226,9 +1226,10 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
 + minefields hidden by an ion storm (PHost): when one explodes against a field
   you can see, it is now drawn with the other minefields. The center comes
   from UTIL.DAT (record 29) and the radius is the distance between the centers
-  less the radius of the other field, the smallest if there are several. Its
-  screen says "(from explosions)", and the owner is unknown unless the field
-  was already on the map. Method by Alexander Bezborodov
+  less the radius the other field had when they came apart, which the number
+  of mines lost tells. Its screen says "(from explosions)", and the owner is
+  unknown unless the field was already on the map. Method by Alexander
+  Bezborodov
 + forecast: the PHost missions 24 (gather-build torpedoes) and 32
   (gather-build fighters) load from the planet and build, and the fuel for
   the next move counts it. From VPA 3.72, rewritten

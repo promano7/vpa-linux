@@ -411,6 +411,7 @@ function ReadConfigFile (fnm:str79; sec:cfgSec) : boolean;
     begin
       { No son de combate, pero les vale el mismo mecanismo }
       if      s1='IONSTORMSHIDEMINES'       then StormsHideMines:=YesNo
+      else if s1='ALTERNATIVEMINESDESTROYMINES' then MinesExplodeInTurn:=YesNo
       else if s1='EPSHIPAGING'              then EPShipAging:=Value(s)
       else if s1='EPSHIPMOVEMENT100LY'      then EPShipMovement100LY:=Value(s)
       else if s1='EPSHIPHYPERJUMP'          then EPShipHyperjump:=Value(s)
