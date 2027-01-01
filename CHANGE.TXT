@@ -1204,7 +1204,8 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
   supplies and made no minerals. From VPA 3.72, reworked
 ! minefields hidden by an ion storm are no longer erased from the map when a
   mine sweeping ship is near: hosts do not report a field when a larger storm
-  covers its centre. IonStormsHideMines in PCONFIG.SRC is read
+  covers its centre. IonStormsHideMines in PCONFIG.SRC is read. PHost looks
+  for mines before it moves the storms, so the storms of the last turn count
 ! minefields near a mine sweeping ship without fuel were erased from the map:
   such a ship does not look for mines, so no report does not mean that the
   field is gone

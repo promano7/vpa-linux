@@ -298,18 +298,52 @@ function MayBeThatShip (var h0,h:SRec; id:int) : boolean;
     if not maybe then EraseBoundMarkers(id);
   end;
 
-{ Tapa alguna tormenta este campo? El host no informa de el a nadie, asi que no
-  haber recibido nada no significa que ya no este. }
-function HiddenByStorm (const m:MRec) : boolean;
+{ Tormentas del turno anterior. PHost informa de las minas antes de mover las
+  tormentas (MinefieldScan va antes que MoveIonStorms), asi que son estas, y no
+  las de hoy, las que tapaban los campos. }
+type    StormSpots      = array [1..50] of record
+                            x,y,radius  : int;
+                          end;
+
+procedure GetOldStorms (var old:StormSpots);
   var   i       : int;
+        t       : tptr;
   begin
-    HiddenByStorm:=No;
+    FillChar(old,SizeOf(old),0);
+    t:=TEnd^.prev;
+    if (t=nil) or (t^.turn<>today-1) then Exit;
+    if t^.data=nil then LoadTurnData(t);
+    if t^.data=nil then Exit;
+    for i:=1 to 50 do
+      if t^.data^.ion[i]<>nil then
+      begin
+        old[i].x:=t^.data^.ion[i]^.x;
+        old[i].y:=t^.data^.ion[i]^.y;
+        old[i].radius:=t^.data^.ion[i]^.radius;
+      end;
+  end;
+
+{ Tapa alguna tormenta este campo? El host no informa de el a nadie, asi que no
+  haber recibido nada no significa que ya no este. Se miran tambien las de hoy,
+  por los hosts que las mueven antes. }
+function HiddenByStorm (const m:MRec; const old:StormSpots) : boolean;
+  var   i       : int;
+  function Covers (x,y,radius:int) : boolean;
+    begin
+      Covers:=(long(radius)*radius>m.units) and
+              (Distance2Wrap(x,y,m.x,m.y)<=long(radius)*radius);
+    end;
+  begin
+    HiddenByStorm:=StormsHideMines;
     if not StormsHideMines then Exit;
     for i:=1 to 50 do
+    begin
+      if Covers(old[i].x,old[i].y,old[i].radius) then Exit;
       with TEnd^.data^ do
-      if (ion[i]<>nil) and (long(ion[i]^.radius)*ion[i]^.radius>m.units) and
-         (Distance2Wrap(ion[i]^.x,ion[i]^.y,m.x,m.y)<=long(ion[i]^.radius)*ion[i]^.radius) then
-        begin HiddenByStorm:=Yes; Exit end;
+        if ion[i]<>nil then
+          if Covers(ion[i]^.x,ion[i]^.y,ion[i]^.radius) then Exit;
+    end;
+    HiddenByStorm:=No;
   end;
 
 { Marca las naves que volaron entre minas cuando el campo no esta en el mapa:
@@ -739,6 +773,7 @@ procedure ReadData;
         tmpscore : ScoreList;
         racenr   : int;
         decayed  : word;
+        oldstorms: StormSpots;
         dry      : array [1..999] of boolean;   { naves sin combustible }
   begin
    {$IFDEF VPACC}
@@ -1269,9 +1304,10 @@ procedure ReadData;
 
       if NewTurn then
       begin
+        GetOldStorms(oldstorms);
         for k:=1 to 500 do  { check old mines }
           if (mines[k]<>nil) and (mines[k]^.when<>today) and
-             not HiddenByStorm(mines[k]^) then
+             not HiddenByStorm(mines[k]^,oldstorms) then
             for i:=1 to 999 do
               with ship[i]^ do
               if (ship[i]<>nil) and (when=today) and not dry[i] and

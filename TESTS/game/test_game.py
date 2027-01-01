@@ -285,21 +285,29 @@ class MinesUnderAStorm(GameTest):
     """IonStormsHideMines: nadie ve un campo si una tormenta mayor que el le
     tapa el centro. Que el host no informe de el no quiere decir que ya no este."""
 
-    def mines_left(self, storm=None, **pconfig):
+    def mines_left(self, storm=None, before=None, again=False, **pconfig):
+        """Campos que quedan en el turno 11. Las tormentas son (x, y, radio):
+        before, la del turno anterior; storm, la de ese turno."""
         g = self.game(race=3)
         g.pconfig = pconfig
         g.planet(10, 2000, 2000)
         g.ship(20, 2000, 2000, mission=2)
         g.phost()
         g.util_record(0, 7, 2100, 2000, 9, 900, 0, 0, 0, 2)     # radio 30
+        self.storm(g, before)
         g.play('alt+x')
         g.next_turn()
         g.phost()
+        self.storm(g, storm)
+        g.play('alt+x')
+        if again:
+            g.play('alt+x', options=['/M'])
+        return g.saved_mines()[11]
+
+    def storm(self, g, storm):
         if storm:
             x, y, radius = storm
             g.util_record(17, 4, x, y, 90, 45, 4, radius, 2, 1)
-        g.play('alt+x')
-        return g.saved_mines()[11]
 
     def test_a_swept_field_is_forgotten(self):
         self.assertEqual(self.mines_left(), [])
@@ -312,6 +320,26 @@ class MinesUnderAStorm(GameTest):
 
     def test_a_storm_smaller_than_the_field_hides_nothing(self):
         self.assertEqual(self.mines_left((2100, 2000, 20)), [])
+
+    # PHost informa de las minas antes de mover las tormentas: cuenta donde
+    # estaba la tormenta, no solo donde ha acabado.
+
+    def test_a_storm_that_has_just_moved_away_hid_the_field(self):
+        for again in (False, True):
+            with self.subTest(again=again):
+                self.assertEqual(self.mines_left((2100, 2091, 80), before=(2100, 2075, 80),
+                                                 again=again), [7])
+
+    def test_a_storm_that_has_just_shrunk_hid_the_field(self):
+        self.assertEqual(self.mines_left((2100, 2000, 29), before=(2100, 2000, 31)), [7])
+
+    def test_a_storm_that_has_just_died_hid_the_field(self):
+        for again in (False, True):
+            with self.subTest(again=again):
+                self.assertEqual(self.mines_left(before=(2090, 2000, 80), again=again), [7])
+
+    def test_a_storm_that_was_never_over_the_field_hides_nothing(self):
+        self.assertEqual(self.mines_left((2190, 2000, 80), before=(2190, 2016, 80)), [])
 
     def test_the_host_may_not_hide_them(self):
         self.assertEqual(self.mines_left((2090, 2000, 80), IonStormsHideMines='No'), [])
