@@ -1234,6 +1234,8 @@ $Id: change.txt,v 1.155 2013/12/29 06:41:02 sfplanets Exp $
   the next move counts it. From VPA 3.72, rewritten
 + starbases of other races are also read from UTIL.DAT: planets visited
   (record 5) and ships surrendered (record 19). From VPA 3.72, reworked
+* ion storm forecast (Alt-O): the panel now says "Cross: likely centre", since
+  the host picks the speed and the heading of each storm at random
 + experience (PHost): the ship screen shows the points the ship will get this
   turn after its level, as in "Ship 20 (L2+47)", with the EP... values of
   PCONFIG.SRC. Not counted: combat, ion storms and the Academy bonus. From

@@ -245,3 +245,4 @@ Después, partida real de Pablo y de Alexander antes de publicar.
 | 2026-12-27 | Se descuentan las minas que explotan, dentro de la 3.73.1 |
 | 2026-12-27 | Una nave sin combustible no hace borrar campos de minas, también en la 3.73.1 |
 | 2027-01-01 | Los campos ocultos se dibujan a partir de sus explosiones, dentro de la 3.73.1 |
+| 2027-01-01 | Alt-O sigue con una sola cruz, la más probable, y el panel lo dice: «Cross: likely centre». No se dibujan los tres centros posibles |

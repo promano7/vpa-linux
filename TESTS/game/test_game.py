@@ -195,6 +195,22 @@ class IonStorms(GameTest):
         g.play('alt+x', options=['/M'])
         self.assertEqual(g.saved_storms()[11][4]['px1'], 1900)
 
+    def test_the_forecast_does_not_promise_where_the_centre_will_be(self):
+        """La velocidad y el rumbo los sortea el host: la cruz es lo probable."""
+        g = self.game(race=3)
+        g.planet(10, 2000, 2000)
+        g.phost()
+        self.storm(g, 4, 1900, 1800)
+        texts = [(e[1], e[2], e[4]) for e in g.play('Return', 'alt+o')[2] if e[0] == 'T']
+        lines = [t for x, y, t in texts]
+        i = lines.index('Cross:')
+        self.assertEqual(lines[i + 1], ' likely centre')
+        ys = [y for x, y, t in texts[:i + 3]]
+        self.assertEqual(ys, sorted(ys))
+        self.assertGreater(ys[i + 2], ys[i + 1] + 8)        # las teclas, aparte
+        for x, y, t in texts:
+            self.assertLessEqual(x + 8 * len(t), 640, t)
+
     def test_dead_or_impossible_storms_are_ignored(self):
         g = self.game()
         g.planet(10, 2000, 2000)
