@@ -149,7 +149,8 @@ veía. La salida se dedujo de los impactos y de un planeta que está en esa rect
 Los campos propios no cuentan y hay un mensaje por nave, también para las que
 viajan juntas.
 
-**Por saber:** qué distancia da si la nave cruza varios campos. Si los sumara, el
+**Por saber:** qué distancia da si la nave cruza varios campos (Alexander no ha
+visto ningún caso). Si los sumara, el
 tramo solo valdría para el primero.
 
 #### Campos ocultos que estallan (método de Alexander, 2027-01-01)
@@ -165,7 +166,9 @@ duró ese solape. Cada campo sigue perdiendo minas en los que duran más
 (`LostAfter`). Con `AlternativeMinesDestroyMines = Yes` estallan de uno en uno y
 no hay reloj común: se usan los radios finales, y el resultado es un máximo.
 
-- No tiene tecla propia: se ve con los demás campos (Shift-M). Su ficha dice
+- No tiene tecla propia: se ve con los demás campos (Shift-M), **a rayas**
+  (`DrawWDashedCircle`, petición de Alexander del 2027-01-01) para no confundirlo
+  con los que enseña el host; los puntos son de Alt-O. Su ficha dice
   «(from explosions)». El dueño es «Someone's», salvo que el campo ya estuviera en
   el mapa: el registro no lo dice.
 - Mandan los datos del host (registro 0) y los de `KORE*.DAT`, si los hay.
@@ -174,6 +177,10 @@ no hay reloj común: se usan los radios finales, y el resultado es un máximo.
   enseña, el radio calculado queda a 0,14 al o menos del real, y los cinco que
   quedaron destruidos salen destruidos. Con los radios finales, sin el reloj, el
   campo 27 daba 101,4 en vez de 77,6.
+- Alexander lo ha probado con su partida (2027-01-01): el círculo de VPA coincide
+  con el suyo. Supo que era de los Robots porque el turno anterior había en el
+  centro del campo un «robot torpedo» (se entiende que una nave torpedera); VPA
+  no lo deduce.
 - En la captura de Alexander, el cálculo y el círculo que él dibujó difieren un 1 %,
   y el tramo entre minas de su nave acaba en ese mismo círculo.
 - Sale de más si alguien barre el campo después de los choques.
@@ -251,4 +258,5 @@ Después, partida real de Pablo y de Alexander antes de publicar.
 | 2026-12-27 | Se descuentan las minas que explotan, dentro de la 3.73.1 |
 | 2026-12-27 | Una nave sin combustible no hace borrar campos de minas, también en la 3.73.1 |
 | 2027-01-01 | Los campos ocultos se dibujan a partir de sus explosiones, dentro de la 3.73.1 |
+| 2027-01-01 | Alexander pide distinguir esos campos por el color o con un trazo de puntos o rayas: se dibujan a rayas y el color sigue siendo el del dueño |
 | 2027-01-01 | Alt-O sigue con una sola cruz, la más probable, y el panel lo dice: «Cross: likely centre». No se dibujan los tres centros posibles |

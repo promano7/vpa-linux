@@ -1200,7 +1200,7 @@ T       9       0       +9      LY %
 T       7       88      +       - shows probability to travel 
 T       9       0       +9      Next Turn
 T       7       88      +       - shows decyed minefield next turn
-T       9       0       +18     Fields "(from explosions)":
+T       9       0       +18     Fields "(from explosions)", drawn with dashes:
 T       7       0       +9      The host did not show this field to you, usually because an
 T       7       0       +9      ion storm hides it, but it exploded against another field
 T       7       0       +9      that you can see. PHost only, from UTIL.DAT. The center is

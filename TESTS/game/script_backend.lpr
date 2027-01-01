@@ -15,6 +15,7 @@
     K n               se entrega la linea n del guion
     T x y color texto OutTextXY
     L x1 y1 x2 y2 color
+    O x y radio color  Circle
     C                 ClearDevice
     E                 el guion ha terminado y VPA vuelve a esperar
 
@@ -253,6 +254,8 @@ end;
 
 procedure ScrCircle(X, Y: TVPAGraphInt32; Radius: TVPAGraphUInt32); cdecl;
 begin
+  Note('O ' + IntToStr(X + VpX1) + ' ' + IntToStr(Y + VpY1) + ' ' +
+    IntToStr(Radius) + ' ' + IntToStr(CurColor));
 end;
 
 procedure ScrEllipse(X, Y: TVPAGraphInt32; StartAngle, EndAngle: TVPAGraphInt32;

@@ -742,6 +742,26 @@ class FieldsFoundByExplosions(GameTest):
                 self.assertEqual((owner, units), (9, 65 * 65))
                 self.assertFalse(web & self.ESTIMATED)
 
+    def outline(self, step, centre, radius):
+        """Trazos dibujados sobre esa circunferencia de la pantalla."""
+        x, y = centre
+        return {l for l in {e[1:5] for e in step if e[0] == 'L'}
+                if all(abs(((a - x) ** 2 + (b - y) ** 2) ** .5 - radius) <= 2.5
+                       for a, b in (l[:2], l[2:]))}
+
+    def test_it_is_drawn_with_dashes(self):
+        """Peticion de Alexander: que no se confunda con los que ensena el host."""
+        for keys in (['z'], ['z', 'Tab'], ['z', 'Tab', 'Tab']):
+            with self.subTest(zoom=len(keys)):
+                self.one_blast(*keys, 'alt+x')
+                step = self.steps[len(keys)]
+                (x, y, r), = step.circles()         # solo el 120, que si se ve
+                radius = r * 70 / 30
+                dashes = self.outline(step, (x - r * 100 / 30, y), radius)
+                length = sum(((a - c) ** 2 + (b - d) ** 2) ** .5
+                             for a, b, c, d in dashes)
+                self.assertAlmostEqual(length / (2 * 3.1416 * radius), 0.5, delta=0.12)
+
     def test_its_screen_says_where_it_comes_from(self):
         self.one_blast('Return', '1')
         texts = self.steps[2].texts()

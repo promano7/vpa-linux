@@ -75,6 +75,10 @@ class Step(list):
         return {tuple(sorted(((e[1], e[2]), (e[3], e[4]))))
                 for e in self if e[0] == 'L' and e[5] == color}
 
+    def circles(self):
+        """Circulos continuos: {(x, y, radio)}."""
+        return {e[1:4] for e in self if e[0] == 'O'}
+
 
 class Game:
     def __init__(self, race=4, turn=10):
@@ -251,8 +255,8 @@ class Game:
             elif kind == 'T':
                 x, y, c, t = rest.split(' ', 3)
                 steps[-1].append(('T', int(x), int(y), int(c), t))
-            elif kind == 'L':
-                steps[-1].append(('L', *map(int, rest.split())))
+            elif kind in 'LO':
+                steps[-1].append((kind, *map(int, rest.split())))
         self.exited = exited
         if len(steps) != len(keys) + 1 or not (done or exited):
             raise AssertionError('VPA no llego al final del guion:\n' + self.stdout)

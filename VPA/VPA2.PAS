@@ -37,6 +37,7 @@ function  GoToShipXYSorted (var h:sptr; x,y,k:int) : int;
 procedure MouseMove;
 procedure DrawWLine (x1,y1,x2,y2:int; FindMin:boolean);
 procedure DrawWCircle (x,y,r:int);
+procedure DrawWDashedCircle (x,y,r:int);
 procedure DrawWXCircle (x,y,r:int);
 procedure DrawMark (x,y:int; c:byte; t:MarkType);       { XREF to VPA 3 }
 procedure DrawPath;
@@ -171,28 +172,53 @@ procedure DrawWLine (x1,y1,x2,y2:int; FindMin:boolean);
     end;
   end;
 
-procedure DrawCircle (x,y,r:int);
+{ Circunferencia a rayas: un trazo y un hueco iguales cada 10 pixels, mas o
+  menos. Circle no hace caso de SetLineStyle. }
+procedure DashedCircle (x,y,r:int);
+  var   i,n     : int;
+        a,b     : double;
+  begin
+    n:=MaxL(Round(2*Pi*r/10),3);
+    for i:=0 to n-1 do
+    begin
+      a:=2*Pi*i/n; b:=a+Pi/n;
+      Line(x+Round(r*Cos(a)),y+Round(r*Sin(a)),
+           x+Round(r*Cos(b)),y+Round(r*Sin(b)));
+    end;
+  end;
+
+procedure DrawCircle (x,y,r:int; dashed:boolean);
   var   x1,y1   : int;
   begin
     if (x<-r) or (x>479+r) or (y<-r) or (y>479+r) then Exit; {completely outside}
     x1:=x-IIF(x<240,479,0);
     y1:=y-IIF(y<240,479,0);
     if long(r)*r>long(x1)*x1+long(y1)*y1 then Exit;     {completely inside}
-    Circle(x,y,r);
+    if dashed then DashedCircle(x,y,r) else Circle(x,y,r);
   end;
 
-procedure DrawWCircle (x,y,r:int);
+procedure DrawWrappedCircle (x,y,r:int; dashed:boolean);
   var   xw,yw   : boolean;
   begin
-    DrawCircle(x,y,r);
+    DrawCircle(x,y,r,dashed);
     if MapWrap and (ratioN=1) then
     begin
       xw:=(x-r<0) or (x+r>479);
       yw:=(y-r<0) or (y+r>479);
-      if xw then DrawCircle(x-Sign(x-r)*480,y,r);
-      if yw then DrawCircle(x,y-Sign(y-r)*480,r);
-      if xw and yw then DrawCircle(x-Sign(x-r)*480,y-Sign(y-r)*480,r);
+      if xw then DrawCircle(x-Sign(x-r)*480,y,r,dashed);
+      if yw then DrawCircle(x,y-Sign(y-r)*480,r,dashed);
+      if xw and yw then DrawCircle(x-Sign(x-r)*480,y-Sign(y-r)*480,r,dashed);
     end;
+  end;
+
+procedure DrawWCircle (x,y,r:int);
+  begin
+    DrawWrappedCircle(x,y,r,No);
+  end;
+
+procedure DrawWDashedCircle (x,y,r:int);
+  begin
+    DrawWrappedCircle(x,y,r,Yes);
   end;
 
 procedure DrawXCircle (x,y,r:int);
@@ -828,6 +854,8 @@ procedure DrawMap (clr:boolean);
           SetColor(IIF(showM,RaceColor[owner,_M_],Black));
           if (web and 4=4) then
             DrawWCircle(xx,yy,Round(Sqrt(MaxL(DecayMineUnits(units,(web and 1=1)),0))*ratio2/ratio1))
+          else if IsEstimated(mines[i]^) then     { no lo ensena el host }
+            DrawWDashedCircle(xx,yy,Round(Sqrt(MaxL(units,0))*ratio2/ratio1))
           else
             DrawWCircle(xx,yy,Round(Sqrt(MaxL(units,0))*ratio2/ratio1));
         end;
