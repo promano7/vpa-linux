@@ -139,7 +139,9 @@ No hay registro de `UTIL.DAT` para esto. Lo que hace VPA:
 - `MarkHiddenMines` pone una bandera amarilla solo si los campos ajenos del mapa
   no explican la distancia, con 5 al de margen.
 - VPA ya no borra un campo conocido porque nadie informe de él, si lo tapa una
-  tormenta (`HiddenByStorm`).
+  tormenta (`HiddenByStorm`). Cuentan las tormentas del turno anterior y las de
+  hoy: PHost informa de las minas (MinefieldScan) antes de mover las tormentas
+  (MoveIonStorms), así que la que tapaba el campo puede haberse apartado ya.
 
 **Comprobado** con el turno 45 de Pablo: el Destructor 30 voló 64,6 al, 43 entre
 minas, y el tramo rojo acaba a 0,4 al del borde del campo, que ese turno sí se
@@ -149,6 +151,27 @@ viajan juntas.
 
 **Por saber:** qué distancia da si la nave cruza varios campos. Si los sumara, el
 tramo solo valdría para el primero.
+
+#### Campos ocultos que estallan (método de Alexander, 2027-01-01)
+
+Si un campo que el host no enseña estalla contra otro que sí se ve, el registro 29
+de `UTIL.DAT` da su Id y su centro. PHost quita minas a los dos hasta que dejan de
+solaparse, así que su radio es la distancia entre centros menos el radio que le
+queda al otro; con varias explosiones, vale el menor. `EstimateFields`
+(`MSGREAD.PAS`) lo guarda como un campo más, con el bit 3 de `web`.
+
+- No tiene tecla propia: se ve con los demás campos (Shift-M). Su ficha dice
+  «(from explosions)». El dueño es «Someone's», salvo que el campo ya estuviera en
+  el mapa: el registro no lo dice.
+- Mandan los datos del host (registro 0) y los de `KORE*.DAT`, si los hay.
+- Es un máximo: exacto si solo se cruzan minas de dos jugadores, y grande de más
+  si un tercero le ha quitado otras. En una simulación simplificada acierta a 1 al
+  o menos en el 95 % y en el 58 % de los casos.
+- En la captura de Alexander, el cálculo y el círculo que él dibujó difieren un 1 %,
+  y el tramo entre minas de su nave acaba en ese mismo círculo.
+- HOST no manda el registro 29, y su mensaje no trae los Id: ahí no cambia nada.
+
+**Por probar** con una partida real.
 
 ### Bloque 3: 3.74 a 3.77
 
@@ -221,3 +244,4 @@ Después, partida real de Pablo y de Alexander antes de publicar.
 | 2026-12-26 | Se corrige el borrado de campos tapados por una tormenta. La marca de minas ocultas, solo si el campo no está en el mapa. Alt-M cambia entre salida y llegada |
 | 2026-12-27 | Se descuentan las minas que explotan, dentro de la 3.73.1 |
 | 2026-12-27 | Una nave sin combustible no hace borrar campos de minas, también en la 3.73.1 |
+| 2027-01-01 | Los campos ocultos se dibujan a partir de sus explosiones, dentro de la 3.73.1 |
