@@ -473,7 +473,7 @@ begin
     if m<>nil then
     with m^ do
     begin
-      ow:=Race[owner];
+      ow:=Race[IIF(owner=12,player,owner)];
 
       {MouseMove;}
       MouseDisabled:=True;
@@ -490,6 +490,7 @@ begin
       SetColor(LightGray);
       if when=turn then OutTextXY(MX0,88,'(now)')
                    else OutTextXY(MX0,88,'('+NStr(turn-when)+Proper(turn-when,' turn')+' ago)');
+      if IsEstimated(m^) then OutTextXY(MX0,96,'(from explosions)');
       c:=RaceColor[owner,_M_];
       SetColor(c);
       OutTextXY(MX0,104,'Center:('+NStr0(x)+','+NStr0(y)+')');

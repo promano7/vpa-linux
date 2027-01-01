@@ -1264,6 +1264,66 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
         end;
     end;
 
+  { Campos que el host no ensena (una tormenta los tapa) pero que han estallado
+    contra otro que si se ve. PHost quita minas a los dos hasta que dejan de
+    solaparse, asi que el radio que les queda es, como mucho, la distancia entre
+    centros menos el radio del otro; el bueno es el menor de todos. Se calcula
+    despues de ApplyBlasts, con lo que queda de cada campo. }
+  procedure EstimateFields;
+    const NoLimit = 1E9;
+    var e       : MineExplosionRecordPtr;
+        limit   : array [1..500] of double;
+        spot    : array [1..500] of record x,y,web : int end;
+        i       : int;
+        m       : MRec;
+    procedure Against (hid,hx,hy,seen:int);
+      var r     : double;
+      begin
+        if (hid<1) or (hid>500) or (seen<1) or (seen>500) then Exit;
+        with TEnd^.data^ do
+        begin
+          if (mines[seen]=nil) or (mines[seen]^.when<>today) or
+             (mines[seen]^.units<=0) or IsEstimated(mines[seen]^) then Exit;
+          if (mines[hid]<>nil) and (mines[hid]^.when=today) and
+             not IsEstimated(mines[hid]^) then Exit;
+          r:=Sqrt(Distance2Wrap(hx,hy,mines[seen]^.x,mines[seen]^.y))-
+             Sqrt(mines[seen]^.units);
+          if r<limit[hid] then limit[hid]:=r;
+          spot[hid].x:=hx; spot[hid].y:=hy;
+          spot[hid].web:=mines[seen]^.web and 1;  { suelen ser del mismo tipo }
+        end;
+      end;
+    begin
+      for i:=1 to 500 do limit[i]:=NoLimit;
+      e:=MineExplosions;
+      while e^.next<>nil do
+      begin
+        Against(e^.mid1,e^.x1,e^.y1,e^.mid2);
+        Against(e^.mid2,e^.x2,e^.y2,e^.mid1);
+        e:=e^.next;
+      end;
+      with TEnd^.data^ do
+      for i:=1 to 500 do
+      if limit[i]<NoLimit then
+      begin
+        m.when:=today;
+        m.x:=spot[i].x; m.y:=spot[i].y;
+        m.owner:=12;                            { el registro no dice de quien es }
+        if (mines[i]<>nil) and (mines[i]^.x=m.x) and (mines[i]^.y=m.y) then
+          begin m.owner:=mines[i]^.owner; spot[i].web:=mines[i]^.web and 1 end;
+        if limit[i]>0 then m.units:=Trunc(limit[i]*limit[i]) else m.units:=0;
+        m.web:=spot[i].web or 2 or 8;
+        if mines[i]=nil then
+        begin
+          if m.units=0 then Continue;           { no ha quedado nada de el }
+          CheckMem(SizeOf(MRec)); New(mines[i]);
+          FillChar(mines[i]^,SizeOf(MRec),0);
+        end;
+        if Diff(m,mines[i]^,SizeOf(MRec)) then
+          begin mines[i]^:=m; DataChg:=Yes end;
+      end;
+    end;
+
   procedure ReadUtilData;
     var uh      : record
                     rtype       : int;
@@ -1800,6 +1860,7 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
     FillChar(blasts,SizeOf(blasts),0);
     ReadUtilData;
     ApplyBlasts;
+    EstimateFields;
 
     if not lookmsg then
     begin
@@ -2079,6 +2140,7 @@ PROCEDURE ReadMessages (race:byte; lookmsg:boolean);
     CloseData(f);
     FinishUtilData;
     ApplyBlasts;
+    EstimateFields;
     if race=player then
     begin
       BlockWrite(g,keeplist^[2],keeplist^[1]*2);

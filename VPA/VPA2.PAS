@@ -2644,6 +2644,7 @@ procedure MineInfo;
       SetColor(LightGray);
       if when=turn then OutTextXY(MX0,88,'(now)')
                    else OutTextXY(MX0,88,'('+NStr(turn-when)+Proper(turn-when,' turn')+' ago)');
+      if IsEstimated(m^) then OutTextXY(MX0,96,'(from explosions)');
       c:=RaceColor[owner,_M_];
       SetColor(c);
       OutTextXY(MX0,104,'Center:('+NStr0(x)+','+NStr0(y)+')');
@@ -2701,7 +2702,9 @@ procedure MineInfo;
         end;
 {        OutTextXY(MX0,160,'This is equal to:');}
 {        if robot then OutTextXY(MX0,186,'(using 4X bonus)');}
-        OutTextXY(MX0,168,'equal to: ('+NStr(UnitsPerTorpRate[owner])+'%)');
+        if owner<=11 then       { 12: no se sabe de quien es }
+          OutTextXY(MX0,168,'equal to: ('+NStr(UnitsPerTorpRate[owner])+'%)');
+        if owner<=11 then
         for i:=1 to 10 do
         begin
           Str(units/(i*i*(UnitsPerTorpRate[owner]/100)):9:2,s);

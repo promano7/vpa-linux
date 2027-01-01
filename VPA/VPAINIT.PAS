@@ -1293,6 +1293,7 @@ procedure ReadData;
                       m.web:=m.web and not 4;
         end;
         m.when:=today;
+        if IsEstimated(m) then m.web:=m.web and not 8;
         mines[i]^:=m;
         DataChg:=Yes;
             end;
@@ -1320,7 +1321,8 @@ procedure ReadData;
           Break;
         end;
         for k:=1 to 500 do  { check newly-swept mines }
-          if (mines[k]<>nil) and (mines[k]^.when=today) then
+          if (mines[k]<>nil) and (mines[k]^.when=today) and
+             not IsEstimated(mines[k]^) then
             for i:=1 to 999 do
               with ship[i]^ do
               if (ship[i]<>nil) and (when=today) and

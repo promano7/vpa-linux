@@ -118,7 +118,9 @@ type    pptr    = ^PRec;
                     x,y         : int;
                     owner       : int;
                     units       : long;
-                    web         : int;  { bit 0 - web, bit 1 - from KORE }
+                    web         : int;  { bit 0 - web, bit 1 - from KORE,
+                                          bit 2 - before decay, see DecayMineUnits,
+                                          bit 3 - estimado por sus explosiones }
                   end;
         MKRec   = record        { mine record in KORE.DAT }
                     x,y         : int;
@@ -1035,6 +1037,7 @@ procedure UnLockReservedMemory (m:long);
 function  Distance2 (x1,y1,x2,y2:int) : long;
 function  Distance (x1,y1,x2,y2:int) : long;
 function  Distance2Wrap (x1,y1,x2,y2:int) : long;
+function  IsEstimated (const m:MRec) : boolean;
 function  LastMove (const h:SRec; var dx,dy:long) : boolean;
 function  Ceil (a:single) : longint;
 function  ERND (a:single) : longint;
@@ -1181,6 +1184,13 @@ function Distance2 (x1,y1,x2,y2:int) : long;
 function Distance (x1,y1,x2,y2:int) : long; begin
   Distance:=Trunc(sqrt(Distance2(x1,y1,x2,y2)));
 end;
+
+{ El campo solo se conoce por sus explosiones contra otros (EstimateFields, en
+  MSGREAD.PAS). Un campo leido solo de mensajes puede tener web=-1. }
+function IsEstimated (const m:MRec) : boolean;
+  begin
+    IsEstimated:=(m.web>0) and (m.web and 8<>0);
+  end;
 
 function Distance2Wrap (x1,y1,x2,y2:int) : long;
   var   dx,dy,t   : long;

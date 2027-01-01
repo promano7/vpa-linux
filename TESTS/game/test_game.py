@@ -439,8 +439,10 @@ class MinesDestroyMines(GameTest):
         return g
 
     def units(self, g):
-        """{Id: unidades} de los campos guardados en el ultimo turno."""
-        return {r[0]: r[5] + (r[6] << 16) for r in g.saved_blocks(b'MINE')[g.turn]}
+        """{Id: unidades} de los campos guardados en el ultimo turno, sin contar
+        los calculados por sus explosiones (FieldsFoundByExplosions)."""
+        return {r[0]: r[5] + (r[6] << 16) for r in g.saved_blocks(b'MINE')[g.turn]
+                if not r[7] & 8}
 
     def field(self, units, cause=0):
         return (0, 120, 1430, 2011, 3, units, 0, 0, 0, cause)
@@ -489,6 +491,209 @@ class MinesDestroyMines(GameTest):
 
     def test_an_old_field_that_may_be_there_is_kept(self):
         self.assertEqual(self.old_field(364), {120: 1000})
+
+
+class FieldsFoundByExplosions(GameTest):
+    """Un campo que el host no ensena (una tormenta lo tapa) se descubre al
+    estallar contra uno propio: el registro 29 de UTIL.DAT da su Id y su centro, y
+    los dos acaban sin solaparse, asi que su radio es la distancia entre centros
+    menos el radio que le queda al propio."""
+
+    HIDDEN = (2000, 2000, 84)
+    EAST = (2100, 2000, 120)            # a 100 al
+    NORTH = (2000, 2110, 121)           # a 110 al
+    OWN, WEB, ESTIMATED = 3, 1, 8       # dueno, y bits de web
+
+    def new_game(self):
+        g = self.game(race=self.OWN)
+        g.planet(10, 2000, 2000)
+        g.phost()
+        return g
+
+    def report(self, g, field, units, owner=OWN, web=0):
+        x, y, fid = field
+        g.util_record(0, fid, x, y, owner, units, 0, web, 0, 2)
+
+    def blast(self, g, a, b, units=300):
+        g.util_record(29, *a, *b, units, 0)
+
+    def found(self, g, fid=84):
+        """(x, y, dueno, unidades, web, turno) del campo guardado, o None."""
+        for r in g.saved_blocks(b'MINE')[g.turn]:
+            if r[0] == fid:
+                return (r[2], r[3], r[4], r[5] + (r[6] << 16), r[7], r[1])
+
+    def one_blast(self, *keys, units=900, web=0):
+        g = self.new_game()
+        self.blast(g, self.EAST, self.HIDDEN)
+        self.report(g, self.EAST, units, web=web)
+        self.steps = g.play(*(keys or ('alt+x',)))
+        return g
+
+    def test_the_field_is_drawn_up_to_ours(self):
+        x, y, owner, units, web, when = self.found(self.one_blast())
+        self.assertEqual((x, y, units, when), (2000, 2000, 70 * 70, 10))
+        self.assertEqual(owner, 12)                 # no se sabe de quien es
+        self.assertTrue(web & self.ESTIMATED)
+        self.assertFalse(web & self.WEB)
+
+    def test_the_host_may_name_it_first(self):
+        g = self.new_game()
+        self.blast(g, self.HIDDEN, self.EAST)
+        self.report(g, self.EAST, 900)
+        g.play('alt+x')
+        self.assertEqual(self.found(g)[:4], (2000, 2000, 12, 4900))
+
+    def test_the_smallest_radius_is_the_good_one(self):
+        g = self.new_game()
+        self.blast(g, self.EAST, self.HIDDEN)
+        self.blast(g, self.NORTH, self.HIDDEN)
+        self.report(g, self.EAST, 900)              # 100 - 30 = 70
+        self.report(g, self.NORTH, 2500)            # 110 - 50 = 60
+        g.play('alt+x')
+        self.assertEqual(self.found(g)[3], 60 * 60)
+
+    def test_webs_explode_against_webs(self):
+        self.assertTrue(self.found(self.one_blast(web=1))[4] & self.WEB)
+
+    def test_a_field_of_ours_that_is_gone_says_nothing(self):
+        g = self.new_game()
+        self.report(g, self.EAST, 300)
+        self.blast(g, self.EAST, self.HIDDEN, 300)
+        g.play('alt+x')
+        self.assertIsNone(self.found(g))
+
+    def test_a_field_whose_centre_is_inside_ours_is_gone(self):
+        self.assertIsNone(self.found(self.one_blast(units=10100)))
+
+    def test_what_the_host_says_is_better(self):
+        g = self.new_game()
+        self.blast(g, self.EAST, self.HIDDEN)
+        self.report(g, self.EAST, 900)
+        self.report(g, self.HIDDEN, 4500, owner=9)
+        g.play('alt+x')
+        self.assertEqual(self.found(g)[2:5], (9, 4500, 0))
+
+    def test_a_field_already_on_the_map_keeps_its_owner(self):
+        g = self.new_game()
+        self.report(g, self.HIDDEN, 8100, owner=9)
+        g.play('alt+x')
+        g.next_turn()
+        g.phost()
+        self.blast(g, self.EAST, self.HIDDEN)
+        self.report(g, self.EAST, 900)
+        g.play('alt+x')
+        self.assertEqual(self.found(g)[2:4], (9, 4900))
+
+    def test_a_web_already_on_the_map_is_still_a_web(self):
+        """AllowMinesDestroyWebs: un campo normal tambien estalla contra una red."""
+        g = self.new_game()
+        self.report(g, self.HIDDEN, 8100, owner=7, web=1)
+        g.play('alt+x')
+        g.next_turn()
+        g.phost()
+        self.blast(g, self.EAST, self.HIDDEN)
+        self.report(g, self.EAST, 900)
+        g.play('alt+x')
+        self.assertTrue(self.found(g)[4] & self.WEB)
+
+    def test_another_field_with_the_same_id_does_not(self):
+        g = self.new_game()
+        self.report(g, (2500, 2500, 84), 8100, owner=9)
+        g.play('alt+x')
+        g.next_turn()
+        g.phost()
+        self.blast(g, self.EAST, self.HIDDEN)
+        self.report(g, self.EAST, 900)
+        g.play('alt+x')
+        self.assertEqual(self.found(g)[:4], (2000, 2000, 12, 4900))
+
+    def test_a_field_already_on_the_map_that_is_destroyed(self):
+        g = self.new_game()
+        self.report(g, self.HIDDEN, 400, owner=9)
+        g.play('alt+x')
+        g.next_turn()
+        g.phost()
+        self.blast(g, self.EAST, self.HIDDEN)
+        self.report(g, self.EAST, 10100)
+        g.play('alt+x')
+        self.assertEqual(self.found(g)[3], 0)
+
+    def test_reading_the_turn_again_changes_nothing(self):
+        for options in ((), ('/M',)):
+            with self.subTest(options=options):
+                g = self.one_blast()
+                before = self.found(g)
+                g.play('alt+x', options=options)
+                self.assertEqual(self.found(g), before)
+                self.assertIsNotNone(before)
+
+    def test_it_stays_until_the_host_reports_it(self):
+        g = self.one_blast()
+        g.next_turn()
+        g.phost()
+        g.play('alt+x')
+        self.assertEqual(self.found(g)[3::2], (4900, 10))
+        g.next_turn()
+        g.phost()
+        self.report(g, self.HIDDEN, 4000, owner=9)
+        g.play('alt+x')
+        self.assertEqual(self.found(g)[2:], (9, 4000, 0, 12))
+
+    def kore_game(self, fields):
+        """Con KORE.DAT y una nave que barre minas al lado del campo."""
+        g = self.new_game()
+        g.ship(20, 2000, 2000, mission=2)
+        g.play('alt+x')
+        g.next_turn()
+        g.phost()
+        g.kore = fields
+        self.blast(g, self.EAST, self.HIDDEN)
+        self.report(g, self.EAST, 900)
+        g.play('alt+x')
+        return g
+
+    def test_kore_without_it_does_not_mean_it_was_swept(self):
+        g = self.kore_game({120: (2100, 2000, 30, 3)})
+        self.assertEqual(self.found(g)[3], 4900)
+
+    def test_kore_is_better_than_the_estimate(self):
+        g = self.kore_game({120: (2100, 2000, 30, 3), 84: (2000, 2000, 65, 9)})
+        for again in (False, True):
+            with self.subTest(again=again):
+                if again:
+                    g.play('alt+x')
+                x, y, owner, units, web, when = self.found(g)
+                self.assertEqual((owner, units), (9, 65 * 65))
+                self.assertFalse(web & self.ESTIMATED)
+
+    def test_its_screen_says_where_it_comes_from(self):
+        self.one_blast('Return', '1')
+        texts = self.steps[2].texts()
+        self.assertIn('mine field 84', texts)
+        self.assertIn('(from explosions)', texts)
+        self.assertIn('Radius: 70', texts)
+        self.assertFalse([t for t in texts if t.startswith('equal to')])
+
+    def test_its_radius_can_be_changed(self):
+        self.one_blast('Return', '1', 'r', 'Escape')
+        self.assertIn('(using 100% rate)', self.steps[3].texts())
+
+    def test_it_explains_a_flight_through_mines(self):
+        g = self.new_game()
+        g.ship(20, 2000, 2000)
+        g.play('alt+x')
+        g.next_turn()
+        g.phost()
+        g.ships = []
+        g.ship(20, 2000, 2080)
+        g.message('(-s0020)<<< SUBSPACE MESSAGE >>>', '', 'SHIP 20',
+                  'We have passed through a', 'mine field.',
+                  'We passed through  70', 'light years of mines last turn.')
+        self.blast(g, self.EAST, self.HIDDEN)
+        self.report(g, self.EAST, 900)
+        g.play('alt+x')
+        self.assertEqual(g.saved_blocks(b'MARK')[11], [])
 
 
 class HiddenMines(GameTest):

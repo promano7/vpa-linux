@@ -84,6 +84,7 @@ class Game:
         os.mkdir(self.game)
         self.xy = {}
         self.planets, self.ships, self.util, self.messages = [], [], [], []
+        self.kore = None        # campos de KOREn.DAT: {Id: (x, y, radio, dueno)}
         self.pconfig = {}
         self.ini = {'ScreenSaverTime': '0', 'NumericFuelGauge': 'On'}
 
@@ -178,6 +179,14 @@ class Game:
             idx += struct.pack('<lh', head + len(body) + 1, len(raw))
             body += bytes(c + 13 for c in raw)
         put('MDATA%d.DAT' % r, struct.pack('<h', len(self.messages)) + idx + body)
+        kore = os.path.join(self.game, 'KORE%d.DAT' % r)
+        if self.kore is not None:
+            field = b''.join(struct.pack('<4h', *self.kore.get(i, (0, 0, 0, 0)))
+                             for i in range(1, 501))
+            put('KORE%d.DAT' % r, (struct.pack('<h', self.turn).ljust(0x66, b'\0')
+                                   + field).ljust(0x3200, b'\0'))
+        elif os.path.exists(kore):
+            os.remove(kore)
         util = os.path.join(self.game, 'UTIL%d.DAT' % r)
         if self.util:
             put('UTIL%d.DAT' % r, b''.join(self.util))
@@ -197,6 +206,7 @@ class Game:
     def next_turn(self):
         self.turn += 1
         self.util, self.messages = [], []
+        self.kore = None
 
     # --- ejecucion ---
 
