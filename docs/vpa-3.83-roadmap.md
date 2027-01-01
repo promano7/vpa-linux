@@ -77,8 +77,8 @@ dos, con y sin turnos anteriores.
 
 ### Bloque 2: 3.72 y 3.73
 
-**Hecho el 2026-12-26**, a falta de que Pablo lo pruebe en una partida real y de
-la respuesta de Alexander.
+**Cerrado el 2027-01-01**, probado por Pablo en una partida real (TITAN25) y por
+Alexander en la suya; sale como 3.73.1.
 
 | Tipo | Cambio | Resultado |
 |---|---|---|
