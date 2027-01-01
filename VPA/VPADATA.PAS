@@ -16,7 +16,7 @@ Interface
 
 uses    Mouse,AuxF,StrF,vpagraph, Config; 
 
-const   Version = '3.73.1';
+const   Version = '3.77.1';
         VerNum  = 367;
 
 const   NUM_SHIPS    = 999;
